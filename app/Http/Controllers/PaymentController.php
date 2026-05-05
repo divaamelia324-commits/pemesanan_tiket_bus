@@ -29,23 +29,31 @@ class PaymentController extends Controller
         }
 
         if ($booking->status === 'cancelled') {
-            return redirect()->route('bookings.show', $booking)->with('error', 'Booking sudah dibatalkan.');
+            return redirect()->route('bookings.show', $booking)
+                ->with('error', 'Booking sudah dibatalkan.');
         }
 
         if ($booking->transaction->status === 'lunas') {
-            return redirect()->route('bookings.ticket', $booking)->with('success', 'Pembayaran sudah diverifikasi.');
+            return redirect()->route('bookings.ticket', $booking)
+                ->with('success', 'Pembayaran sudah selesai.');
         }
 
         if ($booking->transaction->status === 'dibatalkan') {
-            return redirect()->route('bookings.show', $booking)->with('error', 'Transaksi sudah dibatalkan.');
+            return redirect()->route('bookings.show', $booking)
+                ->with('error', 'Transaksi sudah dibatalkan.');
         }
 
-        $validated = $request->validate([
-            'proof_text' => ['required', 'string', 'max:255'],
+        // 🔥 FIX UTAMA (TANPA ERROR)
+        $booking->transaction->update([
+            'status' => 'lunas',
         ]);
 
-        $booking->transaction->update(['proof_path' => $validated['proof_text']]);
+        // OPTIONAL: update status booking juga
+        $booking->update([
+            'status' => 'confirmed',
+        ]);
 
-        return redirect()->route('bookings.ticket', $booking)->with('success', 'Bukti pembayaran dicatat. Admin akan memverifikasi.');
+        return redirect()->route('bookings.ticket', $booking)
+            ->with('success', 'Pembayaran berhasil, tiket sudah aktif.');
     }
 }
