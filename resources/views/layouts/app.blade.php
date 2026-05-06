@@ -460,6 +460,7 @@
         @endif
 
         @yield('content')
+        @include('layouts.footer')
     </div>
 </main>
 
