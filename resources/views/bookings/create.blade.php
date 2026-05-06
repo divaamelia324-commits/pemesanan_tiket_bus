@@ -3,6 +3,13 @@
 @section('title', 'Booking Tiket')
 
 @section('content')
+
+@if(session('error'))
+    <div class="alert alert-danger">
+        {{ session('error') }}
+    </div>
+@endif
+
     <div class="mb-4">
         <div class="text-uppercase small text-muted fw-semibold">Booking</div>
         <h1 class="h4 fw-bold mb-1">Pilih kursi & isi data penumpang</h1>
