@@ -46,15 +46,31 @@ class DatabaseSeeder extends Seeder
             );
         });
 
-        $buses = collect([
-            ['name' => 'PO Haryanto Executive 1', 'plate_number' => 'S 7019 UH', 'class_type' => 'Executive', 'seat_capacity' => 30, 'facilities' => 'AC, reclining seat, charger, WiFi', 'status' => 'active'],
-            ['name' => 'PO Haryanto Luxury 2', 'plate_number' => 'S 7020 UH', 'class_type' => 'Luxury', 'seat_capacity' => 28, 'facilities' => 'AC, toilet, charger, WiFi', 'status' => 'active'],
-        ])->map(function (array $busData) {
-            return Bus::updateOrCreate(
-                ['plate_number' => $busData['plate_number']],
-                $busData
-            );
-        });
+       $buses = collect([
+    [
+        'name' => 'PO Haryanto Executive 1', 
+        'plate_number' => 'S 7019 UH', 
+        'class_type' => 'Executive', 
+        'seat_capacity' => 30, 
+        'facilities' => 'AC, Reclining Seat, Charger, WiFi', // Ini sudah ada
+        'rating' => 4.8, // Tambahkan ini
+        'status' => 'active'
+    ],
+    [
+        'name' => 'PO Haryanto Luxury 2', 
+        'plate_number' => 'S 7020 UH', 
+        'class_type' => 'Luxury', 
+        'seat_capacity' => 28, 
+        'facilities' => 'AC, Toilet, Charger, WiFi', // Ini sudah ada
+        'rating' => 4.9, // Tambahkan ini
+        'status' => 'active'
+    ],
+])->map(function (array $busData) {
+    return Bus::updateOrCreate(
+        ['plate_number' => $busData['plate_number']],
+        $busData
+    );
+});
 
         Schedule::firstOrCreate(
             ['bus_id' => $buses[0]->id, 'route_id' => $routes[0]->id, 'departure_date' => now()->addDays(1)->toDateString(), 'departure_time' => '18:00'],

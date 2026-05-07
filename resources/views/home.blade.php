@@ -206,55 +206,82 @@
 
     <!-- Bagian Jadwal Terbaru -->
     <section class="mb-5">
-        <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
-            <div>
-                <div class="text-uppercase small text-muted fw-semibold">Jadwal terbaru</div>
-                <h2 class="h4 fw-bold mb-0">Pilih Keberangkatan</h2>
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
+        <div>
+            <div class="text-uppercase small text-muted fw-semibold">Jadwal terbaru</div>
+            <h2 class="h4 fw-bold mb-0">Pilih Keberangkatan</h2>
+        </div>
+        <a href="{{ route('search') }}" class="btn btn-outline-secondary btn-sm rounded-pill"><i class="bi bi-grid me-1"></i> Semua jadwal</a>
+    </div>
+
+    <div class="row g-3">
+        @forelse ($schedules as $schedule)
+            @php
+                $availableSeats = $schedule->seats->where('status', 'available')->count();
+            @endphp
+            <div class="col-md-6 col-lg-4">
+                <div class="surface p-4 h-100 rounded-4 shadow-sm border-0 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <span class="badge bg-light text-dark border small"><i class="bi bi-calendar-event text-primary"></i> {{ $schedule->departure_date->format('d M Y') }}</span>
+                        <span class="badge {{ $availableSeats > 0 ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' }} border {{ $availableSeats > 0 ? 'border-success-subtle' : 'border-danger-subtle' }} small">
+                            <i class="bi bi-grid-3x3-gap-fill"></i> {{ $availableSeats }} kursi
+                        </span>
+                    </div>
+
+                    <div class="h5 fw-bold mb-1 text-dark">{{ $schedule->route->origin }} <i class="bi bi-arrow-right text-muted mx-1"></i> {{ $schedule->route->destination }}</div>
+                    
+                    {{-- Bus & RATING --}}
+                    <div class="text-muted small mb-2">
+                        <i class="bi bi-bus-front"></i> {{ $schedule->bus->name }} &bull; 
+                        <span class="text-warning fw-bold">
+                            <i class="bi bi-star-fill"></i> {{ $schedule->bus->rating ?? '5.0' }}
+                        </span>
+                    </div>
+                    
+                    <div class="text-muted small mb-3">
+                         <i class="bi bi-clock"></i> {{ $schedule->departure_time }} WIB
+                    </div>
+
+                    {{-- FASILITAS (Limit 3 agar tetap rapi) --}}
+                    <div class="d-flex flex-wrap gap-1 mb-4">
+                        @if($schedule->bus->facilities)
+                            @foreach(array_slice(explode(',', $schedule->bus->facilities), 0, 3) as $fasil)
+                                @php 
+                                    $f = strtolower(trim($fasil));
+                                    $icon = 'bi-check2'; 
+                                    if(str_contains($f, 'ac')) $icon = 'bi-snow';
+                                    if(str_contains($f, 'wifi')) $icon = 'bi-wifi';
+                                    if(str_contains($f, 'charger')) $icon = 'bi-usb-plug';
+                                @endphp
+                                <span class="badge bg-primary-subtle text-primary border-0 fw-medium" style="font-size: 0.65rem; padding: 4px 8px;">
+                                    <i class="bi {{ $icon }} me-1"></i> {{ trim($fasil) }}
+                                </span>
+                            @endforeach
+                        @endif
+                    </div>
+
+                    {{-- Harga & Tombol --}}
+                    <div class="d-flex justify-content-between align-items-end mt-auto pt-3 border-top">
+                        <div>
+                            <div class="text-muted" style="font-size: 0.7rem;">Harga Tiket</div>
+                            <div class="fw-bold text-primary fs-5">Rp {{ number_format($schedule->price, 0, ',', '.') }}</div>
+                        </div>
+                        <a href="{{ route('bookings.create', $schedule) }}" class="btn {{ $availableSeats > 0 ? 'btn-primary' : 'btn-secondary disabled' }} rounded-pill px-4 shadow-sm">
+                            Pilih
+                        </a>
+                    </div>
+                </div>
             </div>
-            <a href="{{ route('search') }}" class="btn btn-outline-secondary btn-sm rounded-pill"><i class="bi bi-grid me-1"></i> Semua jadwal</a>
-        </div>
-
-        <div class="row g-3">
-            @forelse ($schedules as $schedule)
-                @php
-                    $availableSeats = $schedule->seats->where('status', 'available')->count();
-                @endphp
-                <div class="col-md-6 col-lg-4">
-                    <div class="surface p-4 h-100 rounded-4 shadow-sm border-0">
-                        <div class="d-flex justify-content-between align-items-start mb-3">
-                            <span class="badge bg-light text-dark border"><i class="bi bi-calendar-event text-primary"></i> {{ $schedule->departure_date->format('d M Y') }}</span>
-                            <span class="badge {{ $availableSeats > 0 ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' }} border {{ $availableSeats > 0 ? 'border-success-subtle' : 'border-danger-subtle' }}">
-                                <i class="bi bi-grid-3x3-gap-fill"></i> {{ $availableSeats }} kursi
-                            </span>
-                        </div>
-
-                        <div class="h5 fw-bold mb-1 text-dark">{{ $schedule->route->origin }} <i class="bi bi-arrow-right text-muted mx-1"></i> {{ $schedule->route->destination }}</div>
-                        <div class="text-muted small mb-4">
-                            <i class="bi bi-bus-front"></i> {{ $schedule->bus->name }} &bull; <i class="bi bi-clock"></i> {{ $schedule->departure_time }}
-                        </div>
-
-                        <div class="d-flex justify-content-between align-items-end mt-auto">
-                            <div>
-                                <div class="text-muted small">Harga Tiket</div>
-                                <div class="fw-bold text-primary fs-5">Rp {{ number_format($schedule->price, 0, ',', '.') }}</div>
-                            </div>
-                            <a href="{{ route('bookings.create', $schedule) }}" class="btn {{ $availableSeats > 0 ? 'btn-primary' : 'btn-secondary disabled' }} rounded-pill px-4">
-                                Pilih
-                            </a>
-                        </div>
-                    </div>
+        @empty
+            <div class="col-12">
+                <div class="surface p-5 text-center text-muted rounded-4 shadow-sm">
+                    <i class="bi bi-calendar-x fs-1 d-block mb-2 text-black-50"></i>
+                    Belum ada jadwal untuk saat ini.
                 </div>
-            @empty
-                <div class="col-12">
-                    <div class="surface p-5 text-center text-muted rounded-4 shadow-sm">
-                        <i class="bi bi-calendar-x fs-1 d-block mb-2 text-black-50"></i>
-                        Belum ada jadwal untuk saat ini.
-                    </div>
-                </div>
-            @endforelse
-        </div>
-    </section>
-
+            </div>
+        @endforelse
+    </div>
+</section>
     <!-- Bagian Fitur Keunggulan -->
     <section class="row g-4 mb-5">
         <div class="col-lg-4">
