@@ -19,20 +19,34 @@ class UserAuthController extends Controller
 
     public function login(Request $request): RedirectResponse
     {
-        $credentials = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required', 'string'],
-        ]);
+    $credentials = $request->validate([
+        'email' => ['required', 'email'],
+        'password' => ['required', 'string'],
+    ]);
 
-        if (Auth::attempt($credentials, $request->boolean('remember'))) {
-            $request->session()->regenerate();
+    // LOGIN ADMIN
+    if (Auth::guard('admin')->attempt($credentials, $request->boolean('remember'))) {
 
-            return redirect()->intended(route('home'))->with('success', 'Login berhasil.');
-        }
+        $request->session()->regenerate();
 
-        return back()->withErrors([
-            'email' => 'Email atau password tidak valid.',
-        ])->onlyInput('email');
+        return redirect()
+            ->route('admin.dashboard')
+            ->with('success', 'Login admin berhasil.');
+    }
+
+    // LOGIN USER
+    if (Auth::attempt($credentials, $request->boolean('remember'))) {
+
+        $request->session()->regenerate();
+
+        return redirect()
+            ->intended(route('home'))
+            ->with('success', 'Login berhasil.');
+    }
+
+    return back()->withErrors([
+        'email' => 'Email atau password tidak valid.',
+    ])->onlyInput('email');
     }
 
     public function showRegisterForm(): View
