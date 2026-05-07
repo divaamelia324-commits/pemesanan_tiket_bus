@@ -11,19 +11,27 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
     <style>
-        :root {
-            --brand: #0ea5e9;
-            --brand-2: #14b8a6;
-            --accent: #f97316;
-            --accent-2: #fb7185;
+       :root {
+            /* Warna Tema Utama PO Haryanto */
+            --brand: #0a2558;      /* Navy Gelap (Warna Utama) */
+            --brand-2: #1d4ed8;    /* Biru Terang (Untuk Hover/Aksen) */
+
+            /* Warna Aksen */
+            --accent: #f97316;     /* Orange (bisa dipake buat badge/warning) */
+            --accent-2: #dc3545;   /* Merah (bisa dipake buat promo/danger) */
+
+            /* Teks & Background */
             --ink: #0f172a;
             --muted: #64748b;
-            --bg: #f8fafc;
-            --card: rgba(255, 255, 255, 0.92);
-            --border: rgba(2, 6, 23, 0.08);
-            --shadow: 0 22px 70px rgba(2, 6, 23, 0.10);
+            --bg: #ffffff;         /* Pure White untuk background */
+
+            /* Komponen */
+            --card: rgba(255, 255, 255, 1);
+            --border: #e2e8f0;
+            --shadow: 0 22px 70px rgba(10, 37, 88, 0.12); /* Bayangan agak kebiruan */
             --radius: 1.25rem;
 
+            /* Status Text */
             --success-ink: #0f766e;
             --danger-ink: #9f1239;
             --warning-ink: #9a3412;
@@ -37,10 +45,7 @@
             font-family: 'Plus Jakarta Sans', sans-serif;
             color: var(--ink);
             background:
-                radial-gradient(900px 520px at 12% -10%, rgba(14, 165, 233, 0.35), transparent 60%),
-                radial-gradient(820px 520px at 92% 0%, rgba(251, 113, 133, 0.22), transparent 55%),
-                radial-gradient(820px 520px at 45% 110%, rgba(20, 184, 166, 0.24), transparent 55%),
-                var(--bg);
+                #f1f5f9
             line-height: 1.55;
         }
 
@@ -440,7 +445,7 @@
             <li class="nav-item"><a class="btn btn-brand btn-sm" href="{{ route('register') }}"><i class="bi bi-person-plus me-1"></i> Daftar</a></li>
         @endauth
     </ul>
-</div>    
+</div>
 </div>
 </nav>
 
