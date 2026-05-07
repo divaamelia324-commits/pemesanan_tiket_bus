@@ -9,8 +9,8 @@
     /* Variabel Warna Konsisten - Tema Biru */
     :root {
         --primary-navy: #0a2558;
-        --primary-blue: #1d4ed8;
-        --blue-hover: #1e3a8a;
+        --soft-grey: #9ca3af;
+        --grey-hover: #6b7280;
         --bg-light: #f8fafc;
         --text-main: #0f172a;
         --text-muted: #64748b;
@@ -55,7 +55,7 @@
     }
 
     .search-wrapper {
-        max-width: 1160px;
+        max-width: 900px; /* Diperkecil agar ukuran sedang */
         margin: 0 auto;
         position: relative;
         z-index: 1000;
@@ -66,21 +66,19 @@
         background: #ffffff;
         display: flex;
         align-items: stretch;
-        border-radius: 24px;
-        box-shadow: 0 25px 60px -15px rgba(10, 37, 88, 0.15);
+        border-radius: 16px; /* Radius lebih ramping */
+        box-shadow: 0 15px 35px -10px rgba(0, 0, 0, 0.1);
         border: 1px solid #e2e8f0;
         overflow: visible;
     }
 
     .input-block {
         flex: 1;
-        padding: 22px 28px;
+        padding: 15px 20px; /* Padding dikurangi agar lebih compact */
         border-right: 1px solid #f1f5f9;
         display: flex;
         flex-direction: column;
         justify-content: center;
-        position: relative;
-        transition: 0.2s;
     }
 
     .input-block:hover { background-color: #f8fafc; }
@@ -95,8 +93,21 @@
     }
 
     .input-wrapper { display: flex; align-items: center; }
-    .input-wrapper i { color: var(--primary-blue); font-size: 1.3rem; margin-right: 15px; }
-    .input-wrapper input { border: none; outline: none; width: 100%; font-size: 1.15rem; font-weight: 600; color: var(--text-main); background: transparent; }
+    .input-wrapper i {color: #9ca3af !important; font-size: 1.3rem; margin-right: 15px;}
+
+    .input-wrapper input 
+    { border: none; 
+        outline: none; 
+        width: 100%; 
+        font-size: 1.15rem; 
+        font-weight: 600; 
+        color: #000000 !important;
+        background: transparent; }
+
+    .input-wrapper input::placeholder {
+        color: #000000 !important;
+        opacity: 1;
+    }
 
     .location-dropdown {
         position: absolute;
@@ -117,17 +128,20 @@
     .location-item:hover { background-color: #eff6ff; color: var(--primary-blue); }
 
     .btn-search-main {
-        background-color: var(--primary-blue);
+        background-color: var(--soft-grey); 
         color: white;
         border: none;
-        padding: 0 60px;
+        padding: 0 35px;
         font-weight: 700;
-        font-size: 1.2rem;
+        font-size: 0.95rem;
         cursor: pointer;
         transition: 0.3s;
-        border-radius: 0 24px 24px 0;
+        border-radius: 0 16px 16px 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
     }
-    .btn-search-main:hover { background-color: var(--blue-hover); }
+    .btn-search-main:hover {background-color: var(--grey-hover);}
 
     @media (max-width: 991px) {
         .search-container { flex-direction: column; border-radius: 20px; }
