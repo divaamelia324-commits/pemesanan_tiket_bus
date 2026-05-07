@@ -20,7 +20,7 @@
 
             <div class="col-md-4 col-lg-3 col-xl-3 mx-auto mt-3">
                 <h5 class="text-uppercase mb-4 font-weight-bold" style="color: #023e8a;">Hubungi Kami</h5>
-                <p><i class="bi bi-geo-alt-fill me-2"></i> Universitas Bina Sarana Informatika Kampus Karawang</p>
+                <p><i class="bi bi-geo-alt-fill me-2"></i> Jl.Raya Cikopo, Purwakarta, Jawa Barat</p>
                 <p><i class="bi bi-envelope-fill me-2"></i> support@poharyantoticket.com</p>
                 <p><i class="bi bi-telephone-fill me-2"></i> +62 812-3456-7890</p>
             </div>

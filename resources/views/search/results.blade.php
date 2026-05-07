@@ -51,27 +51,73 @@
                 $availableSeats = $schedule->seats->where('status', 'available')->count();
             @endphp
             <div class="col-md-6 col-lg-4">
-                <div class="surface p-4 h-100 d-flex flex-column">
-                    <div class="d-flex justify-content-between align-items-start mb-3">
-                        <span class="pill pill-soft"><i class="bi bi-calendar-event"></i> {{ $schedule->departure_date->format('d M Y') }}</span>
-                        <span class="pill {{ $availableSeats > 0 ? 'pill-success' : 'pill-muted' }}"><i class="bi bi-grid-3x3-gap-fill"></i> {{ $availableSeats }} kursi</span>
-                    </div>
+    <div class="surface p-4 h-100 d-flex flex-column rounded-4 shadow-sm border-0">
+        {{-- Bagian Atas: Tanggal & Sisa Kursi --}}
+        <div class="d-flex justify-content-between align-items-start mb-3">
+            <span class="pill pill-soft small">
+                <i class="bi bi-calendar-event text-primary"></i> {{ $schedule->departure_date->format('d M Y') }}
+            </span>
+            <span class="pill {{ $availableSeats > 0 ? 'pill-success' : 'pill-muted' }} small">
+                <i class="bi bi-grid-3x3-gap-fill"></i> {{ $availableSeats }} kursi
+            </span>
+        </div>
 
-                    <div class="h5 fw-bold mb-1">{{ $schedule->route->origin }} → {{ $schedule->route->destination }}</div>
-                    <div class="text-muted small mb-2">{{ $schedule->bus->name }} • {{ $schedule->departure_time }}{{ $schedule->arrival_time ? ' - '.$schedule->arrival_time : '' }}</div>
-                    @if ($schedule->route->transit_points)
-                        <div class="text-muted small mb-3">{{ $schedule->route->transit_points }}</div>
-                    @endif
+        {{-- Rute Perjalanan --}}
+        <div class="h5 fw-bold mb-1 text-dark">
+            {{ $schedule->route->origin }} <i class="bi bi-arrow-right text-muted mx-1"></i> {{ $schedule->route->destination }}
+        </div>
+        
+        {{-- Info Bus & RATING --}}
+        <div class="text-muted small mb-2">
+            <i class="bi bi-bus-front"></i> {{ $schedule->bus->name }} &bull; 
+            <span class="text-warning fw-bold">
+                <i class="bi bi-star-fill"></i> {{ $schedule->bus->rating ?? '5.0' }}
+            </span>
+        </div>
+        
+        {{-- Waktu Keberangkatan --}}
+        <div class="text-muted small mb-3">
+             <i class="bi bi-clock"></i> {{ $schedule->departure_time }}{{ $schedule->arrival_time ? ' - '.$schedule->arrival_time : ' WIB' }}
+        </div>
 
-                    <div class="d-flex justify-content-between align-items-end mt-auto">
-                        <div>
-                            <div class="text-muted small">Harga</div>
-                            <div class="fw-bold">Rp {{ number_format($schedule->price, 0, ',', '.') }}</div>
-                        </div>
-                        <a href="{{ route('bookings.create', $schedule) }}" class="btn btn-brand {{ $availableSeats > 0 ? '' : 'disabled' }}">Pilih kursi</a>
-                    </div>
-                </div>
+        {{-- FASILITAS (Otomatis Icon) --}}
+        <div class="d-flex flex-wrap gap-1 mb-4">
+            @if($schedule->bus->facilities)
+                @foreach(array_slice(explode(',', $schedule->bus->facilities), 0, 3) as $fasil)
+                    @php 
+                        $f = strtolower(trim($fasil));
+                        $icon = 'bi-check2'; 
+                        if(str_contains($f, 'ac')) $icon = 'bi-snow';
+                        if(str_contains($f, 'wifi')) $icon = 'bi-wifi';
+                        if(str_contains($f, 'charger')) $icon = 'bi-usb-plug';
+                        if(str_contains($f, 'reclining')) $icon = 'bi-sliders';
+                    @endphp
+                    <span class="badge bg-primary-subtle text-primary border-0 fw-medium" style="font-size: 0.65rem; padding: 4px 8px;">
+                        <i class="bi {{ $icon }} me-1"></i> {{ trim($fasil) }}
+                    </span>
+                @endforeach
+            @endif
+        </div>
+
+        {{-- Transit Points (Jika Ada) --}}
+        @if ($schedule->route->transit_points)
+            <div class="text-muted mb-4" style="font-size: 0.75rem;">
+                <i class="bi bi-info-circle me-1"></i> {{ $schedule->route->transit_points }}
             </div>
+        @endif
+
+        {{-- Harga & Tombol --}}
+        <div class="d-flex justify-content-between align-items-end mt-auto pt-3 border-top">
+            <div>
+                <div class="text-muted" style="font-size: 0.7rem;">Harga Tiket</div>
+                <div class="fw-bold text-primary fs-5">Rp {{ number_format($schedule->price, 0, ',', '.') }}</div>
+            </div>
+            <a href="{{ route('bookings.create', $schedule) }}" class="btn btn-brand {{ $availableSeats > 0 ? '' : 'disabled' }} rounded-pill px-4 shadow-sm">
+                Pilih kursi
+            </a>
+        </div>
+    </div>
+</div>
         @empty
             <div class="col-12">
                 <div class="surface p-5 text-center text-muted">Tidak ada jadwal yang cocok dengan pencarian Anda.</div>
