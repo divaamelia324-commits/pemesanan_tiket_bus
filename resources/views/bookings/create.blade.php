@@ -500,7 +500,7 @@
 
                     <button class="btn btn-brand btn-lg">
                         <i class="bi bi-check2-circle me-1"></i>
-                        Buat Booking
+                        Buat Pesanan
                     </button>
 
                     <a href="{{ route('search') }}" class="btn btn-ghost">
