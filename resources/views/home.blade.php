@@ -9,8 +9,8 @@
     /* Variabel Warna Konsisten - Tema Biru */
     :root {
         --primary-navy: #0a2558;
-        --soft-grey: #9ca3af;
-        --grey-hover: #6b7280;
+        --soft-grey: #3d65aa;
+        --grey-hover: #5876b1;
         --bg-light: #f8fafc;
         --text-main: #0f172a;
         --text-muted: #64748b;
@@ -93,7 +93,7 @@
     }
 
     .input-wrapper { display: flex; align-items: center; }
-    .input-wrapper i {color: #9ca3af !important; font-size: 1.3rem; margin-right: 15px;}
+    .input-wrapper i {color: #6b8bc2 !important; font-size: 1.3rem; margin-right: 15px;}
 
     .input-wrapper input 
     { border: none; 
