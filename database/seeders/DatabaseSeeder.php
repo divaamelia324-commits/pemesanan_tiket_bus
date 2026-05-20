@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use App\Models\Admin;
 use App\Models\Bus;
 use App\Models\Schedule;
@@ -13,11 +12,14 @@ use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
+        /*
+        |--------------------------------------------------------------------------
+        | ADMIN & USER
+        |--------------------------------------------------------------------------
+        */
+
         Admin::updateOrCreate(
             ['email' => 'admin@haryanto.test'],
             [
@@ -34,73 +36,185 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-       $routes = collect([
-    // Rute Utama
-    ['origin' => 'Surabaya', 'destination' => 'Denpasar', 'transit_points' => 'Pasuruan, Probolinggo, Situbondo, Banyuwangi', 'description' => 'Rute utama Surabaya ke Denpasar lintas Bali.'],
+        /*
+        |--------------------------------------------------------------------------
+        | BUS
+        |--------------------------------------------------------------------------
+        */
 
-    // Rute Wilayah Tengah & Barat
-    ['origin' => 'Solo', 'destination' => 'Purwantoro', 'transit_points' => 'Wonogiri, Ngadirojo, Jatisrono, Slogohimo', 'description' => 'Rute Wonogirian.'],
-    ['origin' => 'Semarang', 'destination' => 'Bojonegoro', 'transit_points' => 'Gubug, Purwodadi, Blora, Cepu', 'description' => 'Rute lintas jalur tengah.'],
-    ['origin' => 'Bulu', 'destination' => 'Lamongan', 'transit_points' => 'Bancar, Tambakboyo, Tuban, Babat', 'description' => 'Rute Pantura Jawa Timur.'],
-    ['origin' => 'Semarang', 'destination' => 'Madiun', 'transit_points' => 'Bawen, Salatiga, Karanggede, Gemolong, Sragen, Ngawi', 'description' => 'Rute Semarang - Madiun.'],
-    ['origin' => 'Maospati', 'destination' => 'Ponorogo', 'transit_points' => 'Magetan', 'description' => 'Rute Mataraman (Ponorogo).'],
-    ['origin' => 'Banyumanik', 'destination' => 'Jogja', 'transit_points' => 'Bawen, Salatiga, Boyolali, Kartosuro, Klaten, Prambanan', 'description' => 'Rute Jogja - Semarang.'],
+        $buses = collect([
 
-    // Rute Pantura & Muria Raya
-    ['origin' => 'Brebes', 'destination' => 'Banyuputih', 'transit_points' => 'Tegal, Slawi, Pemalang, Pekalongan, Kajen', 'description' => 'Rute Pantura Barat.'],
-    ['origin' => 'Juwana', 'destination' => 'Bojonegoro', 'transit_points' => 'Rembang, Lasem, Pamotan, Sale, Karas, Jatirogo', 'description' => 'Rute perbatasan Jawa Tengah - Jawa Timur.'],
-    ['origin' => 'Semarang', 'destination' => 'Kelet', 'transit_points' => 'Demak, Kudus, Jepara, Bangsri', 'description' => 'Rute Muria Raya (Jepara).'],
-    ['origin' => 'Semarang', 'destination' => 'Tayu', 'transit_points' => 'Demak, Kudus, Pati', 'description' => 'Rute Muria Raya (Tayu).'],
-    ['origin' => 'Semarang', 'destination' => 'Sukolilo', 'transit_points' => 'Demak, Kudus, Pati, Kayen', 'description' => 'Rute Muria Raya (Sukolilo).'],
+            [
+                'name' => 'PO Haryanto Executive',
+                'plate_number' => 'S 7019 UH',
+                'class_type' => 'Executive',
+                'seat_capacity' => 30,
+                'facilities' => 'AC, Reclining Seat, Charger',
+                'status' => 'active'
+            ],
 
-    // Rute Madura & Malang
-    ['origin' => 'Suramadu', 'destination' => 'Sumenep', 'transit_points' => 'Bangkalan, Tanah Merah, Galis, Blega, Sampang, Pamekasan', 'description' => 'Rute lintas Madura.'],
-    ['origin' => 'Surabaya', 'destination' => 'Karangkates', 'transit_points' => 'Malang, Dampit', 'description' => 'Rute Malang Selatan.'],
+            [
+                'name' => 'PO Haryanto Luxury',
+                'plate_number' => 'S 7020 UH',
+                'class_type' => 'Luxury',
+                'seat_capacity' => 28,
+                'facilities' => 'AC, Toilet, Charger',
+                'status' => 'active'
+            ],
 
-    // Opsional: Tambahkan Rute dari Agen Cikampek untuk keperluan demo sistem
-    ['origin' => 'Cikampek', 'destination' => 'Solo', 'transit_points' => 'Brebes, Tegal, Pemalang, Pekalongan, Semarang', 'description' => 'Rute keberangkatan dari agen wilayah Cikampek.'],
+        ])->map(function ($bus) {
 
-])->map(function (array $routeData) {
-    return TravelRoute::updateOrCreate(
-        ['origin' => $routeData['origin'], 'destination' => $routeData['destination']],
-        $routeData + ['active' => true]
-    );
-});
+            return Bus::updateOrCreate(
+                ['plate_number' => $bus['plate_number']],
+                $bus
+            );
 
-       $buses = collect([
-    [
-        'name' => 'PO Haryanto Executive 1',
-        'plate_number' => 'S 7019 UH',
-        'class_type' => 'Executive',
-        'seat_capacity' => 30,
-        'facilities' => 'AC, Reclining Seat, Charger, WiFi', // Ini sudah ada
-        'rating' => 4.8, // Tambahkan ini
-        'status' => 'active'
-    ],
-    [
-        'name' => 'PO Haryanto Luxury 2',
-        'plate_number' => 'S 7020 UH',
-        'class_type' => 'Luxury',
-        'seat_capacity' => 28,
-        'facilities' => 'AC, Toilet, Charger, WiFi', // Ini sudah ada
-        'rating' => 4.9, // Tambahkan ini
-        'status' => 'active'
-    ],
-])->map(function (array $busData) {
-    return Bus::updateOrCreate(
-        ['plate_number' => $busData['plate_number']],
-        $busData
-    );
-});
+        });
 
-        Schedule::firstOrCreate(
-            ['bus_id' => $buses[0]->id, 'route_id' => $routes[0]->id, 'departure_date' => now()->addDays(1)->toDateString(), 'departure_time' => '18:00'],
-            ['arrival_time' => '08:00', 'price' => 350000, 'seat_count' => 30, 'status' => 'active']
-        );
+        /*
+        |--------------------------------------------------------------------------
+        | ROUTE
+        |--------------------------------------------------------------------------
+        */
 
-        Schedule::firstOrCreate(
-            ['bus_id' => $buses[1]->id, 'route_id' => $routes[1]->id, 'departure_date' => now()->addDays(2)->toDateString(), 'departure_time' => '19:00'],
-            ['arrival_time' => '06:30', 'price' => 280000, 'seat_count' => 28, 'status' => 'active']
-        );
+        $routes = collect([
+
+            [
+                'origin' => 'Surabaya',
+                'destination' => 'Denpasar',
+                'transit_points' => 'Pasuruan, Probolinggo, Situbondo, Banyuwangi',
+                'description' => 'Rute utama lintas Bali.'
+            ],
+
+            [
+                'origin' => 'Solo',
+                'destination' => 'Purwantoro',
+                'transit_points' => 'Wonogiri, Ngadirojo, Jatisrono, Slogohimo',
+                'description' => 'Rute Wonogiri.'
+            ],
+
+            [
+                'origin' => 'Semarang',
+                'destination' => 'Bojonegoro',
+                'transit_points' => 'Gubug, Purwodadi, Blora, Cepu',
+                'description' => 'Rute jalur tengah.'
+            ],
+
+            [
+                'origin' => 'Bulu',
+                'destination' => 'Lamongan',
+                'transit_points' => 'Bancar, Tambakboyo, Tuban, Babat',
+                'description' => 'Rute Pantura Jawa Timur.'
+            ],
+
+            [
+                'origin' => 'Semarang',
+                'destination' => 'Madiun',
+                'transit_points' => 'Bawen, Salatiga, Sragen, Ngawi',
+                'description' => 'Rute Semarang - Madiun.'
+            ],
+
+            [
+                'origin' => 'Maospati',
+                'destination' => 'Ponorogo',
+                'transit_points' => 'Magetan',
+                'description' => 'Rute Mataraman.'
+            ],
+
+            [
+                'origin' => 'Banyumanik',
+                'destination' => 'Jogja',
+                'transit_points' => 'Bawen, Boyolali, Klaten',
+                'description' => 'Rute Jogja.'
+            ],
+
+            [
+                'origin' => 'Brebes',
+                'destination' => 'Banyuputih',
+                'transit_points' => 'Tegal, Pemalang, Pekalongan',
+                'description' => 'Rute Pantura Barat.'
+            ],
+
+            [
+                'origin' => 'Juwana',
+                'destination' => 'Bojonegoro',
+                'transit_points' => 'Rembang, Lasem, Sale',
+                'description' => 'Rute Jawa Tengah - Jawa Timur.'
+            ],
+
+            [
+                'origin' => 'Semarang',
+                'destination' => 'Kelet',
+                'transit_points' => 'Demak, Kudus, Jepara',
+                'description' => 'Rute Muria Raya.'
+            ],
+
+            [
+                'origin' => 'Semarang',
+                'destination' => 'Tayu',
+                'transit_points' => 'Demak, Kudus, Pati',
+                'description' => 'Rute Tayu.'
+            ],
+
+            [
+                'origin' => 'Semarang',
+                'destination' => 'Sukolilo',
+                'transit_points' => 'Demak, Kudus, Kayen',
+                'description' => 'Rute Sukolilo.'
+            ],
+
+            [
+                'origin' => 'Suramadu',
+                'destination' => 'Sumenep',
+                'transit_points' => 'Bangkalan, Sampang, Pamekasan',
+                'description' => 'Rute Madura.'
+            ],
+
+            [
+                'origin' => 'Surabaya',
+                'destination' => 'Karangkates',
+                'transit_points' => 'Malang, Dampit',
+                'description' => 'Rute Malang Selatan.'
+            ],
+
+        ])->map(function ($route) {
+
+            return TravelRoute::updateOrCreate(
+                [
+                    'origin' => $route['origin'],
+                    'destination' => $route['destination']
+                ],
+                $route + ['active' => true]
+            );
+
+        });
+
+        /*
+        |--------------------------------------------------------------------------
+        | SCHEDULE
+        |--------------------------------------------------------------------------
+        */
+
+        foreach ($routes as $index => $route) {
+
+            Schedule::updateOrCreate(
+
+                [
+                    'route_id' => $route->id,
+                ],
+
+                [
+                    'bus_id' => $buses[$index % 2]->id,
+                    'departure_date' => now()->addDays(rand(1, 10))->toDateString(),
+                    'departure_time' => '18:00',
+                    'arrival_time' => '06:00',
+                    'price' => rand(180000, 450000),
+                    'seat_count' => 30,
+                    'status' => 'active',
+                ]
+
+            );
+
+        }
     }
 }

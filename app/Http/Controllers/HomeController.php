@@ -11,13 +11,27 @@ class HomeController extends Controller
 {
     public function index(): View
     {
+        $routes = TravelRoute::where('active', true)->get();
+
+        // Gabungkan semua kota asal + tujuan
+        $allCities = $routes
+            ->pluck('origin')
+            ->merge($routes->pluck('destination'))
+            ->unique()
+            ->sort()
+            ->values();
+
         return view('home', [
-            'routes' => TravelRoute::where('active', true)->take(6)->get(),
+            'routes' => $routes->take(6),
+
+            'allCities' => $allCities,
+
             'schedules' => Schedule::with(['route', 'bus', 'seats'])
                 ->whereDate('departure_date', '>=', now()->toDateString())
                 ->orderBy('departure_date')
                 ->take(6)
                 ->get(),
+
             'featuredBookings' => Booking::with(['schedule.route', 'seat'])
                 ->latest()
                 ->take(3)
