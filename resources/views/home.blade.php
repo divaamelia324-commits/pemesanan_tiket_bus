@@ -95,12 +95,12 @@
     .input-wrapper { display: flex; align-items: center; }
     .input-wrapper i {color: #6b8bc2 !important; font-size: 1.3rem; margin-right: 15px;}
 
-    .input-wrapper input 
-    { border: none; 
-        outline: none; 
-        width: 100%; 
-        font-size: 1.15rem; 
-        font-weight: 600; 
+    .input-wrapper input
+    { border: none;
+        outline: none;
+        width: 100%;
+        font-size: 1.15rem;
+        font-weight: 600;
         color: #000000 !important;
         background: transparent; }
 
@@ -128,7 +128,7 @@
     .location-item:hover { background-color: #eff6ff; color: var(--primary-blue); }
 
     .btn-search-main {
-        background-color: var(--soft-grey); 
+        background-color: var(--soft-grey);
         color: white;
         border: none;
         padding: 0 35px;
@@ -225,15 +225,16 @@
                     <i class="bi bi-geo-alt-fill"></i>
                     <input type="text" name="origin" id="input-asal" placeholder="Pilih Kota Asal" autocomplete="off" value="{{ request('origin') }}" required>
                 </div>
-                <div class="location-dropdown" id="list-asal">
-                    @if(isset($routes))
-                        @foreach($routes->pluck('origin')->unique() as $kota)
-                            <div class="location-item" onclick="selectLoc('input-asal', '{{ $kota }}')">
-                                <span>{{ $kota }}</span>
-                            </div>
-                        @endforeach
-                    @endif
-                </div>
+               <div class="location-dropdown" id="list-asal">
+    @if(isset($allRoutesForDropdown))
+        {{-- Menggabungkan origin & destination, lalu ambil yang unik/tidak duplikat --}}
+        @foreach($allRoutesForDropdown->pluck('origin')->merge($allRoutesForDropdown->pluck('destination'))->unique()->sort() as $kota)
+            <div class="location-item" onclick="selectLoc('input-asal', '{{ $kota }}')">
+                <span>{{ $kota }}</span>
+            </div>
+        @endforeach
+    @endif
+</div>
             </div>
 
             <div class="input-block">
@@ -242,15 +243,16 @@
                     <i class="bi bi-pin-map-fill"></i>
                     <input type="text" name="destination" id="input-tujuan" placeholder="Pilih Kota Tujuan" autocomplete="off" value="{{ request('destination') }}" required>
                 </div>
-                <div class="location-dropdown" id="list-tujuan">
-                    @if(isset($routes))
-                        @foreach($routes->pluck('destination')->unique() as $kota)
-                            <div class="location-item" onclick="selectLoc('input-tujuan', '{{ $kota }}')">
-                                <span>{{ $kota }}</span>
-                            </div>
-                        @endforeach
-                    @endif
-                </div>
+               <div class="location-dropdown" id="list-tujuan">
+    @if(isset($allRoutesForDropdown))
+        {{-- Melakukan hal yang sama agar semua kota muncul di tujuan --}}
+        @foreach($allRoutesForDropdown->pluck('origin')->merge($allRoutesForDropdown->pluck('destination'))->unique()->sort() as $kota)
+            <div class="location-item" onclick="selectLoc('input-tujuan', '{{ $kota }}')">
+                <span>{{ $kota }}</span>
+            </div>
+        @endforeach
+    @endif
+</div>
             </div>
 
             <div class="input-block">

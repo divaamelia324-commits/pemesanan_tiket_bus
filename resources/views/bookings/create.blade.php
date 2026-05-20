@@ -4,7 +4,6 @@
 
 @push('styles')
 <style>
-
 .text-warning{
     color:#ffc107 !important;
 }
@@ -40,7 +39,6 @@
 /* ========================= */
 /* BUS LAYOUT 2-3 */
 /* ========================= */
-
 .bus-layout{
     display:flex;
     flex-direction:column;
@@ -124,7 +122,6 @@
 }
 
 @media(max-width:768px){
-
     .seat-label{
         width:52px;
         height:52px;
@@ -138,9 +135,7 @@
     .seat-group{
         gap:8px;
     }
-
 }
-
 </style>
 @endpush
 
@@ -153,7 +148,6 @@
 @endif
 
 <div class="mb-4">
-
     <div class="text-uppercase small text-muted fw-semibold">
         Booking
     </div>
@@ -163,9 +157,7 @@
     </h1>
 
     <div class="surface p-3 mb-3">
-
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-
             <div>
                 <div class="fw-bold text-dark mb-1">
                     {{ $schedule->route->origin }}
@@ -191,15 +183,10 @@
             </div>
 
             <div class="d-flex flex-wrap gap-2 justify-content-md-end">
-
                 @if($schedule->bus->facilities)
-
                     @foreach(explode(',', $schedule->bus->facilities) as $fasil)
-
                         @php
-
                             $f = strtolower(trim($fasil));
-
                             $icon = 'bi-check2-circle';
 
                             if(str_contains($f, 'ac')) $icon = 'bi-snow';
@@ -208,245 +195,146 @@
                             if(str_contains($f, 'seat')) $icon = 'bi-chair';
                             if(str_contains($f, 'tv')) $icon = 'bi-tv';
                             if(str_contains($f, 'makan')) $icon = 'bi-cup-hot';
-
                         @endphp
 
                         <span class="badge-facility">
                             <i class="bi {{ $icon }}"></i>
                             {{ trim($fasil) }}
                         </span>
-
                     @endforeach
-
                 @endif
-
             </div>
-
         </div>
-
     </div>
 
     <div class="stepper mt-3">
-
-        <span class="step">
-            <i class="bi bi-1-circle"></i> Cari
-        </span>
-
-        <span class="step active">
-            <i class="bi bi-2-circle"></i> Booking
-        </span>
-
-        <span class="step">
-            <i class="bi bi-3-circle"></i> Bayar
-        </span>
-
-        <span class="step">
-            <i class="bi bi-4-circle"></i> E-ticket
-        </span>
-
+        <span class="step"><i class="bi bi-1-circle"></i> Cari</span>
+        <span class="step active"><i class="bi bi-2-circle"></i> Booking</span>
+        <span class="step"><i class="bi bi-3-circle"></i> Bayar</span>
+        <span class="step"><i class="bi bi-4-circle"></i> E-ticket</span>
     </div>
-
 </div>
 
 <div class="row g-4">
-
-    {{-- KIRI --}}
+    {{-- SISI KIRI: DENAH KURSI BUS --}}
     <div class="col-lg-7">
-
         <div class="surface p-4 p-lg-5">
-
             <div class="mb-3">
-
                 <div class="text-uppercase small text-muted fw-semibold">
                     Pilih kursi
                 </div>
-
                 <div class="fw-bold">
-                    Klik kursi yang masih tersedia
+                    Klik kursi-kursi yang masih tersedia
                 </div>
-
                 <div class="text-muted small">
-                    Harga:
+                    Harga per kursi:
                     <span class="fw-semibold text-primary">
                         Rp {{ number_format($schedule->price, 0, ',', '.') }}
                     </span>
                 </div>
-
             </div>
 
-            {{-- BUS LAYOUT --}}
             <div class="bus-layout">
-
-                {{-- SUPIR --}}
+                {{-- KEMUDI SUPIR --}}
                 <div class="driver-wrapper">
                     <div class="driver-seat">
                         <i class="bi bi-steering-wheel"></i>
                     </div>
                 </div>
 
+                {{-- LOOPING DETECT DENAH KURSI --}}
                 @foreach ($schedule->seats->values()->chunk(5) as $row)
-
                     <div class="bus-row">
-
-                        {{-- KIRI 2 --}}
+                        {{-- KIRI 2 KURSI --}}
                         <div class="seat-group">
-
                             @foreach ($row->take(2) as $seat)
-
                                 @php
                                     $occupied = in_array($seat->status, ['reserved', 'booked']);
                                 @endphp
-
                                 <div class="seat-item">
-
                                     @if(!$occupied)
-
                                         <input
-                                            type="radio"
+                                            type="checkbox"
                                             form="booking-form"
                                             id="seat-{{ $seat->id }}"
-                                            name="seat_id"
+                                            name="seat_ids[]"
                                             value="{{ $seat->id }}"
-                                            required
                                         >
-
-                                        <label
-                                            for="seat-{{ $seat->id }}"
-                                            class="seat-label"
-                                        >
+                                        <label for="seat-{{ $seat->id }}" class="seat-label">
                                             {{ $seat->seat_number }}
                                         </label>
-
                                     @else
-
                                         <label class="seat-label booked">
                                             {{ $seat->seat_number }}
                                         </label>
-
                                     @endif
-
                                 </div>
-
                             @endforeach
-
                         </div>
 
-                        {{-- LORONG --}}
+                        {{-- LORONG JALAN --}}
                         <div class="bus-aisle"></div>
 
-                        {{-- KANAN 3 --}}
+                        {{-- KANAN 3 KURSI --}}
                         <div class="seat-group">
-
                             @foreach ($row->slice(2,3) as $seat)
-
                                 @php
                                     $occupied = in_array($seat->status, ['reserved', 'booked']);
                                 @endphp
-
                                 <div class="seat-item">
-
                                     @if(!$occupied)
-
                                         <input
-                                            type="radio"
+                                            type="checkbox"
                                             form="booking-form"
                                             id="seat-{{ $seat->id }}"
-                                            name="seat_id"
+                                            name="seat_ids[]"
                                             value="{{ $seat->id }}"
-                                            required
                                         >
-
-                                        <label
-                                            for="seat-{{ $seat->id }}"
-                                            class="seat-label"
-                                        >
+                                        <label for="seat-{{ $seat->id }}" class="seat-label">
                                             {{ $seat->seat_number }}
                                         </label>
-
                                     @else
-
                                         <label class="seat-label booked">
                                             {{ $seat->seat_number }}
                                         </label>
-
                                     @endif
-
                                 </div>
-
                             @endforeach
-
                         </div>
-
                     </div>
-
                 @endforeach
-
             </div>
 
             <div class="d-flex flex-wrap gap-2 small mt-4">
-
-                <span class="pill pill-success">
-                    <i class="bi bi-check-circle"></i>
-                    Tersedia
-                </span>
-
-                <span class="pill pill-muted">
-                    <i class="bi bi-x-circle"></i>
-                    Tidak tersedia
-                </span>
-
-                <span class="pill pill-soft">
-                    <i class="bi bi-info-circle"></i>
-                    Pilih 1 kursi
-                </span>
-
+                <span class="pill pill-success"><i class="bi bi-check-circle"></i> Tersedia</span>
+                <span class="pill pill-muted"><i class="bi bi-x-circle"></i> Tidak tersedia</span>
+                <span class="pill pill-soft"><i class="bi bi-info-circle"></i> Bisa memilih lebih dari 1 kursi</span>
             </div>
-
         </div>
-
     </div>
 
-    {{-- KANAN --}}
+    {{-- SISI KANAN: FORM DATA PENUMPANG & METODE BAYAR --}}
     <div class="col-lg-5">
-
         <div class="surface p-4 p-lg-5">
-
             <form
                 id="booking-form"
                 method="POST"
                 action="{{ route('bookings.store', $schedule) }}"
                 class="row g-3"
             >
-
                 @csrf
 
                 <div class="col-12">
-
                     <div class="text-uppercase small text-muted fw-semibold">
-                        Data penumpang
+                        Data Pemesan Utama
                     </div>
-
                     <h2 class="h5 fw-bold mb-0">
-                        Isi data dengan benar
+                        Isi kontak penanggung jawab
                     </h2>
-
                 </div>
 
                 <div class="col-12">
-                    <label class="form-label">Nama penumpang</label>
-
-                    <input
-                        type="text"
-                        name="passenger_name"
-                        class="form-control"
-                        value="{{ old('passenger_name', auth()->user()->name ?? '') }}"
-                        required
-                    >
-                </div>
-
-                <div class="col-12">
-                    <label class="form-label">No. HP</label>
-
+                    <label class="form-label">No. HP Pemesan</label>
                     <input
                         type="text"
                         name="passenger_phone"
@@ -457,8 +345,7 @@
                 </div>
 
                 <div class="col-12">
-                    <label class="form-label">Email</label>
-
+                    <label class="form-label">Email Pemesan</label>
                     <input
                         type="email"
                         name="passenger_email"
@@ -468,54 +355,102 @@
                     >
                 </div>
 
-                <div class="col-12">
-                    <label class="form-label">Catatan</label>
+                {{-- DATA INTERAKTIF NAMA PENUMPANG SESUAI KURSI --}}
+                <div class="col-12 mt-4">
+                    <div class="text-uppercase small text-muted fw-semibold mb-2">
+                        Daftar Penumpang per Kursi
+                    </div>
 
+                    <div id="passenger-names-container" class="d-flex flex-column gap-3">
+                        <div class="alert alert-warning small py-2 mb-0" id="empty-seat-alert">
+                            <i class="bi bi-info-circle me-1"></i> Silakan pilih kursi terlebih dahulu untuk mengisi data penumpang.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 mt-3">
+                    <label class="form-label">Catatan Tambahan (Opsional)</label>
                     <textarea
                         name="notes"
                         class="form-control"
-                        rows="3"
+                        rows="2"
                     >{{ old('notes') }}</textarea>
                 </div>
 
                 <div class="col-12">
                     <label class="form-label">Metode pembayaran</label>
-
                     <select
                         name="payment_method"
                         class="form-select"
                         required
                     >
-                        <option value="bank_transfer">
-                            Transfer Bank
-                        </option>
-
-                        <option value="qris">
-                            QRIS
-                        </option>
+                        <option value="bank_transfer">Transfer Bank</option>
+                        <option value="qris">QRIS</option>
                     </select>
                 </div>
 
-                <div class="col-12 d-grid gap-2">
-
-                    <button class="btn btn-brand btn-lg">
+                <div class="col-12 d-grid gap-2 mt-4">
+                    <button class="btn btn-brand btn-lg" type="submit">
                         <i class="bi bi-check2-circle me-1"></i>
-                        Buat Pesanan
+                        Lanjut ke Pembayaran
                     </button>
 
                     <a href="{{ route('search') }}" class="btn btn-ghost">
                         <i class="bi bi-arrow-left me-1"></i>
                         Kembali
                     </a>
-
                 </div>
-
             </form>
-
         </div>
-
     </div>
-
 </div>
-
 @endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const checkboxes = document.querySelectorAll('.seat-item input[type="checkbox"]');
+        const container = document.getElementById('passenger-names-container');
+        const alertEmpty = document.getElementById('empty-seat-alert');
+
+        checkboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', function () {
+                const seatLabel = document.querySelector(`label[for="${this.id}"]`).textContent.trim();
+                const seatId = this.value;
+
+                if (this.checked) {
+                    if(alertEmpty) alertEmpty.style.display = 'none';
+
+                    // Membuat input nama dinamis berpasangan dengan ID kursi
+                    const inputGroup = document.createElement('div');
+                    inputGroup.className = 'passenger-input-group p-3 border rounded-3 bg-light';
+                    inputGroup.id = `passenger-group-${seatId}`;
+                    inputGroup.innerHTML = `
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="badge bg-dark">Kursi ${seatLabel}</span>
+                        </div>
+                        <input
+                            type="text"
+                            name="passenger_names[${seatId}]"
+                            class="form-control"
+                            placeholder="Nama penumpang untuk kursi ${seatLabel}"
+                            required
+                        >
+                    `;
+                    container.appendChild(inputGroup);
+                } else {
+                    const groupToRemove = document.getElementById(`passenger-group-${seatId}`);
+                    if (groupToRemove) {
+                        groupToRemove.remove();
+                    }
+
+                    const checkedCount = document.querySelectorAll('.seat-item input[type="checkbox"]:checked').length;
+                    if (checkedCount === 0 && alertEmpty) {
+                        alertEmpty.style.display = 'block';
+                    }
+                }
+            });
+        });
+    });
+</script>
+@endpush
