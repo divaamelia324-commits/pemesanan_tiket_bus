@@ -26,6 +26,7 @@ class HomeController extends Controller
                 ->orderBy('departure_date')
                 ->take(6)
                 ->get(),
+
             'featuredBookings' => Booking::with(['schedule.route', 'seat'])
                 ->latest()
                 ->take(3)
