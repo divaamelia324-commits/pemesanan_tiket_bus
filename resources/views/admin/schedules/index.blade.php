@@ -3,32 +3,63 @@
 @section('title', 'Data Jadwal')
 
 @section('content')
-    <div class="admin-card bg-white p-4 p-lg-5">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h1 class="h4 fw-bold mb-0">Data jadwal</h1>
-            <a href="{{ route('admin.schedules.create') }}" class="btn btn-dark">Tambah Jadwal</a>
+    <div class="admin-hero mb-4">
+        <div class="p-4 p-lg-5">
+            <div class="row align-items-center g-3">
+                <div class="col-lg-8">
+                    <div class="admin-hero-kicker"><i class="bi bi-calendar-week"></i> Jadwal</div>
+                    <h1 class="admin-hero-title display-6">Manajemen Jadwal</h1>
+                    <p class="admin-hero-sub">Tambah dan kelola jadwal keberangkatan & harga tiket.</p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <a href="{{ route('admin.schedules.create') }}" class="btn btn-light btn-lg px-4">Tambah Jadwal</a>
+                </div>
+            </div>
         </div>
+    </div>
+
+    <div class="admin-card p-0">
         <div class="table-responsive">
-            <table class="table align-middle">
+            <table class="table align-middle mb-0 text-center">
                 <thead>
-                    <tr><th>Rute</th><th>Bus</th><th>Tanggal</th><th>Jam</th><th>Harga</th><th>Status</th><th></th></tr>
+                    <tr>
+                        <th class="text-nowrap">Rute</th>
+                        <th class="text-nowrap">Bus</th>
+                        <th class="text-nowrap">Tanggal</th>
+                        <th class="text-nowrap">Jam</th>
+                        <th class="text-nowrap">Harga</th>
+                        <th class="text-nowrap">Status</th>
+                        <th class="text-nowrap" style="width: 1%;">Aksi</th>
+                    </tr>
                 </thead>
                 <tbody>
                     @foreach ($schedules as $schedule)
                         <tr>
-                            <td>{{ $schedule->route->origin }} → {{ $schedule->route->destination }}</td>
-                            <td>{{ $schedule->bus->name }}</td>
-                            <td>{{ $schedule->departure_date->format('d M Y') }}</td>
-                            <td>{{ $schedule->departure_time }} - {{ $schedule->arrival_time }}</td>
-                            <td>Rp {{ number_format($schedule->price, 0, ',', '.') }}</td>
-                            <td>{{ strtoupper($schedule->status) }}</td>
-                            <td class="text-end">
-                                <a href="{{ route('admin.schedules.edit', $schedule) }}" class="btn btn-sm btn-outline-dark">Edit</a>
-                                <form action="{{ route('admin.schedules.destroy', $schedule) }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus jadwal ini?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button class="btn btn-sm btn-outline-danger">Hapus</button>
-                                </form>
+                            <td>
+                                <div class="fw-semibold">{{ $schedule->route->origin }}</div>
+                                <div class="text-muted small"><i class="bi bi-arrow-down"></i></div>
+                                <div class="fw-semibold">{{ $schedule->route->destination }}</div>
+                            </td>
+                            <td class="text-center">{{ $schedule->bus->name }}</td>
+                            <td class="text-center">{{ $schedule->departure_date->locale('id')->isoFormat('D MMM YYYY') }}</td>
+                            <td class="text-center">
+                                @php
+                                    $dep = \Carbon\Carbon::parse($schedule->departure_time)->format('H:i');
+                                    $arr = \Carbon\Carbon::parse($schedule->arrival_time)->format('H:i');
+                                @endphp
+                                <div class="fw-semibold text-nowrap">{{ $dep }} <span class="text-muted">–</span> {{ $arr }}</div>
+                            </td>
+                            <td class="text-center"><span class="text-nowrap">Rp {{ number_format($schedule->price, 0, ',', '.') }}</span></td>
+                            <td class="text-center">{{ $schedule->status === 'active' ? 'AKTIF' : 'NONAKTIF' }}</td>
+                            <td class="text-center">
+                                <div class="d-inline-flex align-items-center gap-2 justify-content-center">
+                                    <a href="{{ route('admin.schedules.edit', $schedule) }}" class="btn btn-sm btn-ghost">Ubah</a>
+                                    <form action="{{ route('admin.schedules.destroy', $schedule) }}" method="POST" class="m-0" onsubmit="return confirm('Hapus jadwal ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button class="btn btn-sm btn-outline-danger">Hapus</button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                     @endforeach

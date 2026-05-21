@@ -9,7 +9,7 @@
         <label class="form-label">Bus</label>
         <select name="bus_id" class="form-select" required>
             @foreach ($buses as $bus)
-                <option value="{{ $bus->id }}" @selected(old('bus_id', $currentSchedule->bus_id ?? '') == $bus->id)>{{ $bus->name }}</option>
+                <option value="{{ $bus->id }}" data-seat-capacity="{{ $bus->seat_capacity }}" @selected(old('bus_id', $currentSchedule->bus_id ?? '') == $bus->id)>{{ $bus->name }}</option>
             @endforeach
         </select>
     </div>
@@ -38,18 +38,39 @@
         <input type="number" name="price" class="form-control" value="{{ old('price', $currentSchedule->price ?? '') }}" required>
     </div>
     <div class="col-md-4">
-        <label class="form-label">Jumlah kursi</label>
-        <input type="number" name="seat_count" class="form-control" value="{{ old('seat_count', $currentSchedule->seat_count ?? 30) }}" required>
+        <label class="form-label">Total kursi (otomatis dari bus)</label>
+        <input id="seatCapacityDisplay" type="number" class="form-control" value="" readonly>
+        <div class="form-text text-muted">Akan mengikuti kapasitas bus yang dipilih.</div>
     </div>
     <div class="col-md-4">
         <label class="form-label">Status</label>
         <select name="status" class="form-select" required>
-            <option value="active" @selected(old('status', $currentSchedule->status ?? 'active') === 'active')>Active</option>
-            <option value="inactive" @selected(old('status', $currentSchedule->status ?? 'active') === 'inactive')>Inactive</option>
+            <option value="active" @selected(old('status', $currentSchedule->status ?? 'active') === 'active')>Aktif</option>
+            <option value="inactive" @selected(old('status', $currentSchedule->status ?? 'active') === 'inactive')>Nonaktif</option>
         </select>
     </div>
     <div class="col-12 d-grid d-md-flex gap-2">
-        <button class="btn btn-dark">Simpan</button>
-        <a href="{{ route('admin.schedules.index') }}" class="btn btn-outline-secondary">Kembali</a>
+        <button class="btn btn-brand">Simpan</button>
+        <a href="{{ route('admin.schedules.index') }}" class="btn btn-ghost">Kembali</a>
     </div>
 </form>
+
+@push('scripts')
+<script>
+    (function () {
+        const busSelect = document.querySelector('select[name="bus_id"]');
+        const seatCapacityDisplay = document.getElementById('seatCapacityDisplay');
+
+        if (!busSelect || !seatCapacityDisplay) return;
+
+        function syncSeatCapacity() {
+            const selectedOption = busSelect.options[busSelect.selectedIndex];
+            const capacity = selectedOption ? selectedOption.getAttribute('data-seat-capacity') : '';
+            seatCapacityDisplay.value = capacity || '';
+        }
+
+        busSelect.addEventListener('change', syncSeatCapacity);
+        syncSeatCapacity();
+    })();
+</script>
+@endpush

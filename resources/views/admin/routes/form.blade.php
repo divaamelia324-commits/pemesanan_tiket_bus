@@ -14,7 +14,7 @@
         <input type="text" name="destination" class="form-control" value="{{ old('destination', $currentRoute->destination ?? '') }}" required>
     </div>
     <div class="col-12">
-        <label class="form-label">Transit points</label>
+        <label class="form-label">Titik Transit</label>
         <input type="text" name="transit_points" class="form-control" value="{{ old('transit_points', $currentRoute->transit_points ?? '') }}">
     </div>
     <div class="col-12">
@@ -29,7 +29,7 @@
         </select>
     </div>
     <div class="col-12 d-grid d-md-flex gap-2">
-        <button class="btn btn-dark">Simpan</button>
-        <a href="{{ route('admin.routes.index') }}" class="btn btn-outline-secondary">Kembali</a>
+        <button class="btn btn-brand">Simpan</button>
+        <a href="{{ route('admin.routes.index') }}" class="btn btn-ghost">Kembali</a>
     </div>
 </form>

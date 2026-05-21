@@ -59,8 +59,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('/schedules', AdminScheduleController::class)->except(['show']);
         Route::get('/bookings', [AdminBookingController::class, 'index'])->name('bookings.index');
         Route::get('/bookings/{booking}', [AdminBookingController::class, 'show'])->name('bookings.show');
-        Route::patch('/bookings/{booking}/cancel', [AdminBookingController::class, 'cancel'])->name('bookings.cancel');
         Route::get('/transactions', [AdminTransactionController::class, 'index'])->name('transactions.index');
-        Route::patch('/transactions/{transaction}/verify', [AdminTransactionController::class, 'verify'])->name('transactions.verify');
     });
 });

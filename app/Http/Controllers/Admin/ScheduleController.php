@@ -29,16 +29,21 @@ class ScheduleController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        Schedule::create($request->validate([
+        $validated = $request->validate([
             'bus_id' => ['required', 'exists:buses,id'],
             'route_id' => ['required', 'exists:routes,id'],
             'departure_date' => ['required', 'date'],
             'departure_time' => ['required'],
             'arrival_time' => ['required'],
             'price' => ['required', 'integer', 'min:0'],
-            'seat_count' => ['required', 'integer', 'min:1', 'max:60'],
             'status' => ['required', 'in:active,inactive'],
-        ]));
+        ]);
+
+        $bus = Bus::query()->findOrFail($validated['bus_id']);
+
+        Schedule::create($validated + [
+            'seat_count' => $bus->seat_capacity,
+        ]);
 
         return redirect()->route('admin.schedules.index')->with('success', 'Jadwal berhasil ditambahkan dan kursi otomatis dibuat.');
     }
@@ -54,16 +59,34 @@ class ScheduleController extends Controller
 
     public function update(Request $request, Schedule $schedule): RedirectResponse
     {
-        $schedule->update($request->validate([
+        $validated = $request->validate([
             'bus_id' => ['required', 'exists:buses,id'],
             'route_id' => ['required', 'exists:routes,id'],
             'departure_date' => ['required', 'date'],
             'departure_time' => ['required'],
             'arrival_time' => ['required'],
             'price' => ['required', 'integer', 'min:0'],
-            'seat_count' => ['required', 'integer', 'min:1', 'max:60'],
             'status' => ['required', 'in:active,inactive'],
-        ]));
+        ]);
+
+        $bus = Bus::query()->findOrFail($validated['bus_id']);
+
+        $busChanged = (int) $schedule->bus_id !== (int) $validated['bus_id'];
+
+        if ($busChanged && $schedule->bookings()->exists()) {
+            return back()
+                ->withInput()
+                ->with('error', 'Tidak bisa mengganti bus karena sudah ada booking pada jadwal ini.');
+        }
+
+        $schedule->update($validated + [
+            'seat_count' => $bus->seat_capacity,
+        ]);
+
+        if ($busChanged) {
+            $schedule->seats()->delete();
+            $schedule->generateSeats();
+        }
 
         return redirect()->route('admin.schedules.index')->with('success', 'Jadwal berhasil diperbarui.');
     }

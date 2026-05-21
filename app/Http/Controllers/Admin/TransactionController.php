@@ -4,44 +4,74 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Transaction;
+use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class TransactionController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $validated = $request->validate([
+            'date_from' => ['nullable', 'date'],
+            'date_to' => ['nullable', 'date'],
+            'payment_method' => ['nullable', 'in:bank_transfer,qris'],
+            'status' => ['nullable', 'in:pending,lunas,dibatalkan'],
+            'q' => ['nullable', 'string', 'max:80'],
+        ]);
+
+        $query = Transaction::query()
+            ->with(['booking.user', 'booking.schedule.route', 'booking.seat'])
+            ->latest();
+
+        $search = trim((string) ($validated['q'] ?? ''));
+        if ($search !== '') {
+            $query->where(function ($subQuery) use ($search) {
+                $subQuery
+                    ->where('reference_number', 'like', "%{$search}%")
+                    ->orWhereHas('booking', function ($bookingQuery) use ($search) {
+                        $bookingQuery
+                            ->where('booking_code', 'like', "%{$search}%")
+                            ->orWhere('passenger_name', 'like', "%{$search}%")
+                            ->orWhere('passenger_email', 'like', "%{$search}%")
+                            ->orWhereHas('user', function ($userQuery) use ($search) {
+                                $userQuery->where('email', 'like', "%{$search}%");
+                            });
+                    });
+            });
+        }
+
+        if (!empty($validated['payment_method'])) {
+            $query->where('payment_method', $validated['payment_method']);
+        }
+
+        if (!empty($validated['status'])) {
+            $query->where('status', $validated['status']);
+        }
+
+        if (!empty($validated['date_from'])) {
+            $query->where('created_at', '>=', Carbon::parse($validated['date_from'])->startOfDay());
+        }
+
+        if (!empty($validated['date_to'])) {
+            $query->where('created_at', '<=', Carbon::parse($validated['date_to'])->endOfDay());
+        }
+
         return view('admin.transactions.index', [
-            'transactions' => Transaction::with(['booking.user', 'booking.schedule.route', 'booking.seat'])->latest()->get(),
+            'transactions' => $query->get(),
+            'filters' => [
+                'date_from' => $validated['date_from'] ?? null,
+                'date_to' => $validated['date_to'] ?? null,
+                'payment_method' => $validated['payment_method'] ?? null,
+                'status' => $validated['status'] ?? null,
+                'q' => $search !== '' ? $search : null,
+            ],
         ]);
     }
 
     public function verify(Request $request, Transaction $transaction): RedirectResponse
     {
-        $validated = $request->validate([
-            'status' => ['required', 'in:pending,lunas,dibatalkan'],
-        ]);
-
-        $transaction->update([
-            'status' => $validated['status'],
-            'paid_at' => $validated['status'] === 'lunas' ? now() : null,
-        ]);
-
-        if ($transaction->booking) {
-            $transaction->booking->update([
-                'status' => $validated['status'] === 'lunas' ? 'confirmed' : ($validated['status'] === 'dibatalkan' ? 'cancelled' : 'pending'),
-            ]);
-
-            if ($validated['status'] === 'lunas') {
-                $transaction->booking->seat?->update(['status' => 'booked']);
-            }
-
-            if ($validated['status'] === 'dibatalkan') {
-                $transaction->booking->seat?->update(['status' => 'available', 'booking_id' => null]);
-            }
-        }
-
-        return redirect()->route('admin.transactions.index')->with('success', 'Status transaksi diperbarui.');
+        abort(403, 'Admin hanya dapat memonitor transaksi.');
     }
 }
