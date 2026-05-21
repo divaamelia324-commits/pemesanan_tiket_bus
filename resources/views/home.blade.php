@@ -9,8 +9,8 @@
     /* Variabel Warna Konsisten - Tema Biru */
     :root {
         --primary-navy: #0a2558;
-        --soft-grey: #3d65aa;
-        --grey-hover: #5876b1;
+        --primary-blue: #1d4ed8;
+        --blue-hover: #1e3a8a;
         --bg-light: #f8fafc;
         --text-main: #0f172a;
         --text-muted: #64748b;
@@ -55,7 +55,7 @@
     }
 
     .search-wrapper {
-        max-width: 900px; /* Diperkecil agar ukuran sedang */
+        max-width: 1160px;
         margin: 0 auto;
         position: relative;
         z-index: 1000;
@@ -66,19 +66,21 @@
         background: #ffffff;
         display: flex;
         align-items: stretch;
-        border-radius: 16px; /* Radius lebih ramping */
-        box-shadow: 0 15px 35px -10px rgba(0, 0, 0, 0.1);
+        border-radius: 24px;
+        box-shadow: 0 25px 60px -15px rgba(10, 37, 88, 0.15);
         border: 1px solid #e2e8f0;
         overflow: visible;
     }
 
     .input-block {
         flex: 1;
-        padding: 15px 20px; /* Padding dikurangi agar lebih compact */
+        padding: 22px 28px;
         border-right: 1px solid #f1f5f9;
         display: flex;
         flex-direction: column;
         justify-content: center;
+        position: relative;
+        transition: 0.2s;
     }
 
     .input-block:hover { background-color: #f8fafc; }
@@ -93,21 +95,8 @@
     }
 
     .input-wrapper { display: flex; align-items: center; }
-    .input-wrapper i {color: #6b8bc2 !important; font-size: 1.3rem; margin-right: 15px;}
-
-    .input-wrapper input 
-    { border: none; 
-        outline: none; 
-        width: 100%; 
-        font-size: 1.15rem; 
-        font-weight: 600; 
-        color: #000000 !important;
-        background: transparent; }
-
-    .input-wrapper input::placeholder {
-        color: #000000 !important;
-        opacity: 1;
-    }
+    .input-wrapper i { color: var(--primary-blue); font-size: 1.3rem; margin-right: 15px; }
+    .input-wrapper input { border: none; outline: none; width: 100%; font-size: 1.15rem; font-weight: 600; color: var(--text-main); background: transparent; }
 
     .location-dropdown {
         position: absolute;
@@ -128,20 +117,17 @@
     .location-item:hover { background-color: #eff6ff; color: var(--primary-blue); }
 
     .btn-search-main {
-        background-color: var(--soft-grey); 
+        background-color: var(--primary-blue);
         color: white;
         border: none;
-        padding: 0 35px;
+        padding: 0 60px;
         font-weight: 700;
-        font-size: 0.95rem;
+        font-size: 1.2rem;
         cursor: pointer;
         transition: 0.3s;
-        border-radius: 0 16px 16px 0;
-        display: flex;
-        align-items: center;
-        gap: 10px;
+        border-radius: 0 24px 24px 0;
     }
-    .btn-search-main:hover {background-color: var(--grey-hover);}
+    .btn-search-main:hover { background-color: var(--blue-hover); }
 
     @media (max-width: 991px) {
         .search-container { flex-direction: column; border-radius: 20px; }
@@ -213,12 +199,13 @@
 <section class="hero-section text-center px-3">
     <h1>Mau kemana hari ini?</h1>
     <p class="sub-tagline mb-4">Perjalanan Aman, Nyaman, dan Terpercaya bersama PO Haryanto</p>
-
 </section>
 
 <div class="search-wrapper">
     <form action="{{ route('search') }}" method="GET">
         <div class="search-container">
+
+            {{-- ASAL --}}
             <div class="input-block">
                 <label>Asal</label>
                 <div class="input-wrapper">
@@ -226,8 +213,9 @@
                     <input type="text" name="origin" id="input-asal" placeholder="Pilih Kota Asal" autocomplete="off" value="{{ request('origin') }}" required>
                 </div>
                 <div class="location-dropdown" id="list-asal">
-                    @if(isset($routes))
-                        @foreach($routes->pluck('origin')->unique() as $kota)
+                    @if(isset($allRoutesForDropdown))
+                        {{-- Menggunakan variabel allRoutesForDropdown agar kota muncul semuanya --}}
+                        @foreach($allRoutesForDropdown->pluck('origin')->merge($allRoutesForDropdown->pluck('destination'))->unique()->sort() as $kota)
                             <div class="location-item" onclick="selectLoc('input-asal', '{{ $kota }}')">
                                 <span>{{ $kota }}</span>
                             </div>
@@ -236,6 +224,7 @@
                 </div>
             </div>
 
+            {{-- TUJUAN --}}
             <div class="input-block">
                 <label>Tujuan</label>
                 <div class="input-wrapper">
@@ -243,8 +232,9 @@
                     <input type="text" name="destination" id="input-tujuan" placeholder="Pilih Kota Tujuan" autocomplete="off" value="{{ request('destination') }}" required>
                 </div>
                 <div class="location-dropdown" id="list-tujuan">
-                    @if(isset($routes))
-                        @foreach($routes->pluck('destination')->unique() as $kota)
+                    @if(isset($allRoutesForDropdown))
+                        {{-- Menggunakan variabel allRoutesForDropdown agar kota muncul semuanya --}}
+                        @foreach($allRoutesForDropdown->pluck('origin')->merge($allRoutesForDropdown->pluck('destination'))->unique()->sort() as $kota)
                             <div class="location-item" onclick="selectLoc('input-tujuan', '{{ $kota }}')">
                                 <span>{{ $kota }}</span>
                             </div>
@@ -253,6 +243,7 @@
                 </div>
             </div>
 
+            {{-- TANGGAL --}}
             <div class="input-block">
                 <label>Tanggal Pergi</label>
                 <div class="input-wrapper">
