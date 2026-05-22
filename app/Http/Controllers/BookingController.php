@@ -128,13 +128,15 @@ class BookingController extends Controller
         return view('bookings.payment', compact('booking', 'allBookings'));
     }
 
+
     /**
      * PROSES KONFIRMASI UPLOAD BUKTI PEMBAYARAN (OTOMATIS LUNAS)
      */
-    public function confirmPayment(Request $request, Booking $booking): RedirectResponse
+    public function confirmPayment(Request $request, Booking $booking)
     {
+        // Jika datang dari sistem otomatis kanan, gambar bukti tidak wajib (nullable)
         $request->validate([
-            'payment_proof' => ['required', 'image', 'mimes:jpeg,png,jpg', 'max:2048'],
+            'payment_proof' => $request->has('is_automatic') ? ['nullable'] : ['required', 'image', 'mimes:jpeg,png,jpg', 'max:2048'],
         ]);
 
         try {
@@ -145,43 +147,53 @@ class BookingController extends Controller
                 throw new \Exception('Data transaksi tidak valid.');
             }
 
+            // Default nama file jika otomatis bypass
+            $fileName = $booking->transaction->proof_path ?? 'auto_verified.png';
+
+            // Jika user upload manual dari form kiri, simpan filenya
             if ($request->hasFile('payment_proof')) {
                 $file = $request->file('payment_proof');
                 $fileName = 'proof_' . $refNumber . '_' . time() . '.' . $file->getClientOriginalExtension();
-
                 $file->storeAs('public/payment_proofs', $fileName);
+            }
 
-                DB::transaction(function () use ($refNumber, $fileName) {
+            DB::transaction(function () use ($refNumber, $fileName) {
+                // 1. Set status transaksi menjadi 'lunas'
+                Transaction::where('reference_number', $refNumber)->update([
+                    'status' => 'lunas',
+                    'proof_path' => $fileName,
+                    'paid_at' => now()
+                ]);
 
-                    // 1. OTOMATISASI: Set status transaksi langsung menjadi 'lunas'
-                    Transaction::where('reference_number', $refNumber)->update([
-                        'status' => 'lunas',
-                        'proof_path' => $fileName,
-                        'paid_at' => now()
-                    ]);
+                // 2. Set status booking menjadi 'confirmed'
+                Booking::whereHas('transaction', function($query) use ($refNumber) {
+                    $query->where('reference_number', $refNumber);
+                })->update([
+                    'status' => 'confirmed'
+                ]);
 
-                    // 2. OTOMATISASI: Set status booking langsung menjadi 'confirmed'
-                    Booking::whereHas('transaction', function($query) use ($refNumber) {
-                        $query->where('reference_number', $refNumber);
-                    })->update([
-                        'status' => 'confirmed'
-                    ]);
+                // 3. Ubah status kursi menjadi 'booked' permanen
+                $bookingIds = Booking::whereHas('transaction', function($query) use ($refNumber) {
+                    $query->where('reference_number', $refNumber);
+                })->pluck('id');
 
-                    // 3. UPDATE STATUS SEAT: Ubah dari 'reserved' menjadi 'booked' permanen
-                    $bookingIds = Booking::whereHas('transaction', function($query) use ($refNumber) {
-                        $query->where('reference_number', $refNumber);
-                    })->pluck('id');
+                \App\Models\Seat::whereIn('booking_id', $bookingIds)->update([
+                    'status' => 'booked'
+                ]);
+            });
 
-                    \App\Models\Seat::whereIn('booking_id', $bookingIds)->update([
-                        'status' => 'booked'
-                    ]);
-                });
+            // Jika request datang dari AJAX fetch, return response JSON sukses
+            if ($request->expectsJson() || $request->has('is_automatic')) {
+                return response()->json(['success' => true, 'message' => 'Database updated successfully.']);
             }
 
             return redirect()->route('bookings.show', $booking)
                 ->with('success', 'Pembayaran Anda berhasil diverifikasi otomatis oleh sistem! Tiket Anda siap digunakan.');
 
         } catch (\Exception $e) {
+            if ($request->expectsJson() || $request->has('is_automatic')) {
+                return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+            }
             return redirect()->back()->with('error', $e->getMessage());
         }
     }
@@ -224,6 +236,9 @@ class BookingController extends Controller
     /**
      * MENAMPILKAN DAFTAR RIWAYAT PEMESANAN USER LOGIN
      */
+    /**
+     * MENAMPILKAN DAFTAR RIWAYAT PEMESANAN USER LOGIN
+     */
     public function history()
     {
         // Ambil data booking milik user yang login, urutkan dari yang paling baru
@@ -231,8 +246,10 @@ class BookingController extends Controller
             ->with(['schedule.route', 'schedule.bus', 'transaction'])
             ->latest()
             ->get()
-            ->unique('booking_code'); // Biar kode booking yang sama tidak double di list
+            // Diubah: Kita filter unik berdasarkan 'menit dibuatnya' agar pesanan massal menyatu
+            ->unique(function ($booking) {
+                return $booking->created_at->format('Y-m-d H:i');
+            });
 
         return view('bookings.index', compact('bookings'));
-    }
-}
+    }}

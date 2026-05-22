@@ -131,7 +131,7 @@
 
                 <div class="text-center mb-4">
                     <div class="text-uppercase small text-muted fw-semibold mb-2">Sistem Verifikasi Otomatis</div>
-                    
+
                     {{-- Lingkaran Animasi Status Pembayaran --}}
                     <div id="status-animation-container" class="my-4">
                         <div class="spinner-border text-primary" role="status" style="width: 3.5rem; height: 3.5rem;">
@@ -171,7 +171,6 @@
 @push('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-        // Seleksi elemen DOM pendukung simulasi
         const animContainer = document.getElementById('status-animation-container');
         const titleText = document.getElementById('status-title');
         const descText = document.getElementById('status-description');
@@ -181,41 +180,52 @@
 
         let hitunganDetik = 0;
 
-        // Jalankan interval counter bohong-bohongan per 3 detik sekali
         const simulasiInterval = setInterval(function() {
             hitunganDetik += 3;
 
             if (hitunganDetik === 3) {
-                // Tahap 1: Mengubah teks tombol & deskripsi tengah
                 titleText.innerText = "Sinyal Pembayaran Ditemukan!";
                 titleText.className = "h5 fw-bold text-warning";
                 descText.innerText = "Mencocokkan nominal transaksi Anda dengan database bank... Harap tunggu sebentar.";
-                
                 btnSimulasi.innerHTML = `<span class="spinner-border spinner-border-sm me-1 text-warning" role="status"></span> Menyelaraskan Data Rekening...`;
-            } 
-            else if (hitunganDetik >= 6) {
-                // Tahap Akhir (Selesai): Merubah tampilan menjadi Sukses secara visual penuh
-                clearInterval(simulasiInterval); // Stop loop interval
-
-                // Ubah animasi spinner menjadi ikon Checkmark Sukses
-                animContainer.innerHTML = `<i class="bi bi-check-circle-fill text-success" style="font-size: 4rem;"></i>`;
-                
-                // Set konten teks menjadi Berhasil
-                titleText.innerText = "Pembayaran Berhasil Diverifikasi!";
-                titleText.className = "h5 fw-bold text-success";
-                descText.innerHTML = "Dana telah diterima oleh sistem PO Haryanto. Kursi Anda aman terpesan. Silakan tekan tombol <strong>Lanjut ke E-Ticket</strong>.";
-
-                // Ubah visual badge ringkasan harga di sisi kiri atas menjadi LUNAS hijau
-                if (badgeStatus) {
-                    badgeStatus.className = "pill pill-success mt-2 d-inline-block";
-                    badgeStatus.innerText = "LUNAS";
-                }
-
-                // Sembunyikan tombol loading abu-abu lama, lalu tampilkan Tombol Anchor Utama Hijau ke halaman show
-                btnSimulasi.classList.add('d-none');
-                btnLanjut.classList.remove('d-none');
             }
-        }, 3000); // Trigger aksi per 3000ms (3 detik)
+            else if (hitunganDetik >= 6) {
+                clearInterval(simulasiInterval); // Stop loop timer
+
+                // KUNCI REAL-TIME: Tembak route backend via Fetch API untuk update status ke database
+                fetch("{{ route('bookings.payment.confirm', $booking) }}", {
+                    method: "POST",
+                    headers: {
+                        "X-CSRF-TOKEN": "{{ csrf_token() }}",
+                        "Content-Type": "application/json",
+                        "Accept": "application/json"
+                    },
+                    body: JSON.stringify({
+                        is_automatic: true // Penanda kalau ini bypass otomatis via sistem kanan
+                    })
+                })
+                .then(response => {
+                    // Tampilkan visual sukses di browser setelah database berhasil di-update
+                    animContainer.innerHTML = `<i class="bi bi-check-circle-fill text-success" style="font-size: 4rem;"></i>`;
+                    titleText.innerText = "Pembayaran Berhasil Diverifikasi!";
+                    titleText.className = "h5 fw-bold text-success";
+                    descText.innerHTML = "Dana telah diterima oleh sistem PO Haryanto. Kursi Anda aman terpesan. Silakan tekan tombol <strong>Lanjut ke E-Ticket</strong>.";
+
+                    if (badgeStatus) {
+                        badgeStatus.className = "pill pill-success mt-2 d-inline-block";
+                        badgeStatus.innerText = "LUNAS";
+                    }
+
+                    btnSimulasi.classList.add('d-none');
+                    btnLanjut.classList.remove('d-none');
+                })
+                .catch(error => {
+                    console.error("Gagal update database:", error);
+                    titleText.innerText = "Verifikasi Gagal";
+                    titleText.className = "h5 fw-bold text-danger";
+                });
+            }
+        }, 3000);
     });
 </script>
 @endpush
