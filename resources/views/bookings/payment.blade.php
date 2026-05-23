@@ -168,6 +168,8 @@
         const btnSimulasi = document.getElementById('btn-status-simulation');
         const btnLanjut = document.getElementById('btn-lanjut-ticket');
         const badgeStatus = document.getElementById('badge-status-transaksi');
+        const confirmForm = document.getElementById('silent-confirm-form');
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
 
         // Jika data di database memang sudah lunas (misal saat di-refresh halaman), langsung set tampilan sukses
         if ("{{ $txStatus }}" === 'lunas') {
@@ -187,26 +189,51 @@
                 btnSimulasi.innerHTML = `<span class="spinner-border spinner-border-sm me-1 text-warning" role="status"></span> Menyelaraskan Data Rekening...`;
             } 
             else if (hitunganDetik >= 6) {
-                // Tahap Akhir (Selesai): Merubah tampilan menjadi Sukses secara visual penuh
-                clearInterval(simulasiInterval); // Stop loop interval
+                clearInterval(simulasiInterval);
 
-                // Ubah animasi spinner menjadi ikon Checkmark Sukses
-                animContainer.innerHTML = `<i class="bi bi-check-circle-fill text-success" style="font-size: 4rem;"></i>`;
-                
-                // Set konten teks menjadi Berhasil
-                titleText.innerText = "Pembayaran Berhasil Diverifikasi!";
-                titleText.className = "h5 fw-bold text-success";
-                descText.innerHTML = "Dana telah diterima oleh sistem PO Haryanto. Kursi Anda aman terpesan. Silakan tekan tombol <strong>Lanjut ke E-Ticket</strong>.";
-
-                // Ubah visual badge ringkasan harga di sisi kiri atas menjadi LUNAS hijau
-                if (badgeStatus) {
-                    badgeStatus.className = "pill pill-success mt-2 d-inline-block";
-                    badgeStatus.innerText = "LUNAS";
+                if (!confirmForm || !csrfToken) {
+                    titleText.innerText = "Konfirmasi gagal, coba refresh halaman.";
+                    titleText.className = "h5 fw-bold text-danger";
+                    descText.innerText = "Token keamanan tidak ditemukan.";
+                    return;
                 }
 
-                // Sembunyikan tombol loading abu-abu lama, lalu tampilkan Tombol Anchor Utama Hijau ke halaman show
-                btnSimulasi.classList.add('d-none');
-                btnLanjut.classList.remove('d-none');
+                const formData = new FormData(confirmForm);
+
+                fetch(confirmForm.action, {
+                    method: "POST",
+                    body: formData,
+                    headers: {
+                        "X-Requested-With": "XMLHttpRequest",
+                        "X-CSRF-TOKEN": csrfToken,
+                        "Accept": "application/json"
+                    }
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error("Konfirmasi pembayaran gagal");
+                    }
+                    return response.json().catch(() => ({}));
+                })
+                .then(() => {
+                    animContainer.innerHTML = `<i class="bi bi-check-circle-fill text-success" style="font-size: 4rem;"></i>`;
+                    titleText.innerText = "Pembayaran Berhasil Diverifikasi!";
+                    titleText.className = "h5 fw-bold text-success";
+                    descText.innerHTML = "Dana telah diterima oleh sistem PO Haryanto. Kursi Anda aman terpesan. Silakan tekan tombol <strong>Lanjut ke E-Ticket</strong>.";
+
+                    if (badgeStatus) {
+                        badgeStatus.className = "pill pill-success mt-2 d-inline-block";
+                        badgeStatus.innerText = "LUNAS";
+                    }
+
+                    btnSimulasi.classList.add('d-none');
+                    btnLanjut.classList.remove('d-none');
+                })
+                .catch(() => {
+                    titleText.innerText = "Konfirmasi pembayaran gagal.";
+                    titleText.className = "h5 fw-bold text-danger";
+                    descText.innerText = "Silakan refresh halaman dan coba lagi.";
+                });
             }
         }, 3000); // Trigger aksi per 3000ms (3 detik)
     });
