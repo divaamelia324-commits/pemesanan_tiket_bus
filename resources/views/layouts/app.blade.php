@@ -430,13 +430,17 @@
                             <i class="bi bi-person-circle me-1" style="font-size: 1.2rem;"></i> {{ auth()->user()->name }}
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end shadow-sm py-2" aria-labelledby="userDropdown">
-                            {{-- REVISI: TAMBAHKAN LINK RIWAYAT PEMESANAN BARU DI SINI --}}
+                            <li>
+                                <a class="dropdown-item py-2 fw-semibold" href="{{ route('profile.show') }}">
+                                    <i class="bi bi-person-badge me-2 text-primary"></i> Profil Saya
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider my-1"></li>
                             <li>
                                 <a class="dropdown-item py-2 fw-semibold" href="{{ route('bookings.history') }}">
                                     <i class="bi bi-clock-history me-2 text-primary"></i> Riwayat Pemesanan
                                 </a>
                             </li>
-
                             <li><hr class="dropdown-divider my-1"></li>
 
                             <li>

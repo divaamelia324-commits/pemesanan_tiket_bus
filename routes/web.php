@@ -10,6 +10,7 @@ use App\Http\Controllers\Auth\AdminAuthController;
 use App\Http\Controllers\Auth\UserAuthController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SearchController;
 use Illuminate\Support\Facades\Route;
 
@@ -40,12 +41,15 @@ Route::middleware('auth')->group(function () {
     // KUNCI SINKRONISASI: Rute melihat list daftar riwayat pemesanan milik user
     Route::get('/riwayat-pemesanan', [BookingController::class, 'history'])->name('bookings.history');
 
+    Route::get('/profil', [ProfileController::class, 'show'])->name('profile.show');
+    Route::put('/profil', [ProfileController::class, 'update'])->name('profile.update');
+
     Route::get('/bookings/{booking}', [BookingController::class, 'show'])->name('bookings.show');
     Route::get('/bookings/{booking}/ticket', [BookingController::class, 'ticket'])->name('bookings.ticket');
 
     // Rute Pembayaran dialihkan ke BookingController agar mendukung multi-seat & upload bukti foto
     Route::get('/bookings/{booking}/payment', [BookingController::class, 'payment'])->name('bookings.payment');
-    Route::post('/bookings/{booking}/payment/confirm', [BookingController::class, 'confirmPayment'])->name('bookings.payment.confirm');
+    Route::post('/bookings/{booking}/payment/confirm', [BookingController::class, 'confirmPayment'])->name('bookings.confirm-payment');
 
     Route::get('/schedules/{schedule}/book', [BookingController::class, 'create'])->name('bookings.create');
     Route::post('/schedules/{schedule}/book', [BookingController::class, 'store'])->name('bookings.store');

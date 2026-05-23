@@ -43,15 +43,26 @@ class PaymentController extends Controller
                 ->with('error', 'Transaksi sudah dibatalkan.');
         }
 
-        // 🔥 FIX UTAMA (TANPA ERROR)
+        $groupToken = explode('-', $booking->booking_code)[2] ?? '';
+        $groupToken = substr($groupToken, 0, 6);
+
+        // Update transaksi dan seluruh booking rombongan agar status konsisten di riwayat.
         $booking->transaction->update([
             'status' => 'lunas',
         ]);
 
-        // OPTIONAL: update status booking juga
-        $booking->update([
-            'status' => 'confirmed',
-        ]);
+        Booking::where('booking_code', 'LIKE', "%-{$groupToken}%")
+            ->update([
+                'status' => 'confirmed',
+            ]);
+
+        $bookingIds = Booking::where('booking_code', 'LIKE', "%-{$groupToken}%")
+            ->pluck('id');
+
+        \App\Models\Seat::whereIn('booking_id', $bookingIds)
+            ->update([
+                'status' => 'booked',
+            ]);
 
         return redirect()->route('bookings.ticket', $booking)
             ->with('success', 'Pembayaran berhasil, tiket sudah aktif.');

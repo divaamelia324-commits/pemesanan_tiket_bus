@@ -25,6 +25,21 @@
         gap: 6px;
         transition: 0.2s;
     }
+    .btn-action-icon {
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        justify-content: center;
+    }
+    .history-actions {
+        gap: 0.5rem;
+    }
+    @media (max-width: 576px) {
+        .history-actions {
+            flex-direction: column;
+            align-items: stretch;
+        }
+    }
     .route-divider {
         position: relative;
         display: flex;
@@ -73,6 +88,9 @@
             @forelse($bookings as $book)
                 @php
                     $status = $book->transaction->status ?? $book->status;
+                    if ($book->status === 'confirmed') {
+                        $status = 'lunas';
+                    }
                     $isLunas = in_array($status, ['lunas', 'confirmed']);
                 @endphp
 
@@ -126,10 +144,10 @@
                                 </span>
                             </div>
 
-                            <div class="d-flex gap-1.5 mt-md-2 w-100 justify-content-end">
+                            <div class="d-flex mt-md-2 w-100 justify-content-end history-actions">
                                 @if($isLunas)
-                                    <a href="{{ route('bookings.ticket', $book) }}" class="btn-action-sm btn-ghost border-success text-success bg-success-subtle shadow-sm flex-grow-1 justify-content-center" title="Cetak E-Ticket">
-                                        <i class="bi bi-ticket-perforated-fill"></i> E-Ticket
+                                    <a href="{{ route('bookings.ticket', $book) }}" class="btn-action-sm btn-ghost border-success text-success bg-success-subtle shadow-sm flex-grow-1 justify-content-center" title="Cetak E-Tiket">
+                                        <i class="bi bi-ticket-perforated-fill"></i> E-Tiket
                                     </a>
                                 @else
                                     <a href="{{ route('bookings.payment', $book) }}" class="btn-action-sm btn-accent shadow-sm flex-grow-1 justify-content-center" title="Selesaikan Pembayaran">
@@ -137,7 +155,7 @@
                                     </a>
                                 @endif
 
-                                <a href="{{ route('bookings.show', $book) }}" class="btn-action-sm btn-ghost border-primary text-primary bg-primary-subtle shadow-sm" title="Detail Rincian">
+                                <a href="{{ route('bookings.show', $book) }}" class="btn-action-sm btn-ghost border-primary text-primary bg-primary-subtle shadow-sm btn-action-icon" title="Detail Rincian" aria-label="Detail Rincian">
                                     <i class="bi bi-eye-fill"></i>
                                 </a>
                             </div>
