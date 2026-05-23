@@ -139,10 +139,11 @@ class BookingController extends Controller
         return view('bookings.payment', compact('booking', 'allBookings'));
     }
 
+
     /**
      * PROSES KONFIRMASI UPLOAD BUKTI PEMBAYARAN (OTOMATIS ALL CONFIRMED KURSIS)
      */
-    public function confirmPayment(Request $request, Booking $booking): RedirectResponse
+    public function confirmPayment(Request $request, Booking $booking)
     {
         try {
             $booking->load('transaction');
@@ -179,6 +180,9 @@ class BookingController extends Controller
                 ->with('success', 'Pembayaran Anda berhasil diverifikasi otomatis oleh sistem! Tiket Anda siap digunakan.');
 
         } catch (\Exception $e) {
+            if ($request->expectsJson() || $request->has('is_automatic')) {
+                return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+            }
             return redirect()->back()->with('error', $e->getMessage());
         }
     }
