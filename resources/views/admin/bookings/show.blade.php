@@ -82,7 +82,10 @@
                     </div>
                     <div class="col-6 col-md-4">
                         <label class="small text-muted d-block">Nomor Kursi</label>
-                        <span class="badge bg-primary text-white fs-6">{{ $booking->seat->seat_number }}</span>
+                        @php
+                            $seatNumbers = $booking->details->pluck('seat.seat_number')->join(', ');
+                        @endphp
+                        <span class="badge bg-primary text-white fs-6">{{ $seatNumbers ?: '-' }}</span>
                     </div>
                     <div class="col-12 col-md-4">
                         <label class="small text-muted d-block">Bus</label>

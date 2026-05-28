@@ -8,9 +8,9 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('transactions', function (Blueprint $table) {
+        Schema::create('pembayaran', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('booking_id')->unique()->constrained('bookings')->cascadeOnDelete();
+            $table->foreignId('booking_id')->unique()->constrained('pemesanan')->cascadeOnDelete();
             $table->enum('payment_method', ['bank_transfer', 'qris']);
             $table->unsignedInteger('amount');
             $table->enum('status', ['pending', 'lunas', 'dibatalkan'])->default('pending');
@@ -23,6 +23,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('transactions');
+        Schema::dropIfExists('pembayaran');
     }
 };

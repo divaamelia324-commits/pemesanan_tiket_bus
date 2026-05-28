@@ -5,28 +5,29 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
-use App\Models\Booking;
-use App\Models\Schedule;
+use App\Models\BookingDetail;
+use App\Models\Bus;
 
 class Seat extends Model
 {
     use HasFactory;
 
+    protected $table = 'kursi';
+
     protected $fillable = [
-        'schedule_id',
+        'bus_id',
         'seat_number',
-        'status',
-        'booking_id',
     ];
 
-    public function schedule(): BelongsTo
+    public function bus(): BelongsTo
     {
-        return $this->belongsTo(Schedule::class);
+        return $this->belongsTo(Bus::class, 'bus_id');
     }
 
-    public function booking(): BelongsTo
+    public function details(): HasMany
     {
-        return $this->belongsTo(Booking::class);
+        return $this->hasMany(BookingDetail::class, 'seat_id');
     }
 }

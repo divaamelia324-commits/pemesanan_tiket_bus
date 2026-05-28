@@ -11,11 +11,14 @@ class PaymentController extends Controller
 {
     public function show(Booking $booking): View
     {
-        $booking->load(['transaction', 'schedule.route', 'schedule.bus', 'seat']);
+        $booking->load(['transaction', 'schedule.route', 'schedule.bus', 'details.seat']);
 
         abort_unless(auth()->check() && auth()->id() === $booking->user_id, 403);
 
-        return view('bookings.payment', compact('booking'));
+        return view('bookings.payment', [
+            'booking' => $booking,
+            'allDetails' => $booking->details,
+        ]);
     }
 
     public function confirm(Request $request, Booking $booking): RedirectResponse
@@ -43,23 +46,15 @@ class PaymentController extends Controller
                 ->with('error', 'Transaksi sudah dibatalkan.');
         }
 
-        $groupToken = explode('-', $booking->booking_code)[2] ?? '';
-        $groupToken = substr($groupToken, 0, 6);
-
-        // Update transaksi dan seluruh booking rombongan agar status konsisten di riwayat.
         $booking->transaction->update([
             'status' => 'lunas',
         ]);
 
-        Booking::where('booking_code', 'LIKE', "%-{$groupToken}%")
-            ->update([
-                'status' => 'confirmed',
-            ]);
+        $booking->update([
+            'status' => 'confirmed',
+        ]);
 
-        $bookingIds = Booking::where('booking_code', 'LIKE', "%-{$groupToken}%")
-            ->pluck('id');
-
-        \App\Models\Seat::whereIn('booking_id', $bookingIds)
+        \App\Models\BookingDetail::where('booking_id', $booking->id)
             ->update([
                 'status' => 'booked',
             ]);

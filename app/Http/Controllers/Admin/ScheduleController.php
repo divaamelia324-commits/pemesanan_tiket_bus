@@ -30,8 +30,8 @@ class ScheduleController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'bus_id' => ['required', 'exists:buses,id'],
-            'route_id' => ['required', 'exists:routes,id'],
+            'bus_id' => ['required', 'exists:bus,id'],
+            'route_id' => ['required', 'exists:rute,id'],
             'departure_date' => ['required', 'date'],
             'departure_time' => ['required'],
             'arrival_time' => ['required'],
@@ -45,7 +45,7 @@ class ScheduleController extends Controller
             'seat_count' => $bus->seat_capacity,
         ]);
 
-        return redirect()->route('admin.schedules.index')->with('success', 'Jadwal berhasil ditambahkan dan kursi otomatis dibuat.');
+        return redirect()->route('admin.schedules.index')->with('success', 'Jadwal berhasil ditambahkan.');
     }
 
     public function edit(Schedule $schedule): View
@@ -60,8 +60,8 @@ class ScheduleController extends Controller
     public function update(Request $request, Schedule $schedule): RedirectResponse
     {
         $validated = $request->validate([
-            'bus_id' => ['required', 'exists:buses,id'],
-            'route_id' => ['required', 'exists:routes,id'],
+            'bus_id' => ['required', 'exists:bus,id'],
+            'route_id' => ['required', 'exists:rute,id'],
             'departure_date' => ['required', 'date'],
             'departure_time' => ['required'],
             'arrival_time' => ['required'],
@@ -82,11 +82,6 @@ class ScheduleController extends Controller
         $schedule->update($validated + [
             'seat_count' => $bus->seat_capacity,
         ]);
-
-        if ($busChanged) {
-            $schedule->seats()->delete();
-            $schedule->generateSeats();
-        }
 
         return redirect()->route('admin.schedules.index')->with('success', 'Jadwal berhasil diperbarui.');
     }

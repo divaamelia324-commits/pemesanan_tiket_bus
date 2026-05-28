@@ -304,7 +304,15 @@
         <div class="row g-3">
             @forelse ($schedules as $schedule)
                 @php
-                    $availableSeats = $schedule->seats->where('status', 'available')->count();
+                    $availableSeats = $schedule->seatsWithStatus->where('status', 'available')->count();
+                    $classType = strtolower($schedule->bus->class_type ?? '');
+                    $seatConfig = match ($classType) {
+                        'super executive' => '2-1',
+                        'executive' => '2-2',
+                        'sleeper' => '1-1 (bertingkat)',
+                        'vip' => '2-2 / 2-3',
+                        default => '-'
+                    };
                 @endphp
                 <div class="col-md-6 col-lg-4">
                     <div class="card-custom h-100 d-flex flex-column border-0 shadow-sm">
@@ -324,8 +332,12 @@
                             </span>
                         </div>
 
+                        <div class="text-muted" style="font-size: 0.75rem;">
+                            {{ $schedule->bus->seat_capacity }} kursi • Konfigurasi {{ $seatConfig }}
+                        </div>
+
                         <div class="text-muted small mb-3">
-                             <i class="bi bi-clock"></i> {{ $schedule->departure_time }} WIB
+                             <i class="bi bi-clock"></i> {{ \Carbon\Carbon::parse($schedule->departure_time)->format('H:i') }} WIB
                         </div>
 
                         <div class="d-flex flex-wrap gap-1 mb-4">

@@ -32,7 +32,7 @@
                 </div>
                 <div class="text-end">
                     <span class="badge bg-white text-primary px-3 py-2 fw-bold rounded-pill text-uppercase shadow-sm" style="font-size: 0.8rem;">
-                        <i class="bi bi-check-circle-fill me-1 text-primary"></i> {{ $ticket->booking_code }}
+                        <i class="bi bi-check-circle-fill me-1 text-primary"></i> {{ $booking->booking_code }}
                     </span>
                 </div>
             </div>
@@ -44,7 +44,7 @@
                 <div class="row align-items-center g-3 text-center text-md-start mb-4">
                     <div class="col-md-5">
                         <div class="text-uppercase text-muted fw-bold small" style="font-size: 0.75rem; letter-spacing: 0.5px;">Asal Keberangkatan</div>
-                        <div class="fs-4 fw-bold text-dark mt-1">{{ $ticket->schedule->route->origin }}</div>
+                        <div class="fs-4 fw-bold text-dark mt-1">{{ $booking->schedule->route->origin }}</div>
                     </div>
                     <div class="col-md-2 text-center my-2 my-md-0">
                         <div class="d-inline-flex align-items-center justify-content-center bg-light rounded-circle text-primary shadow-sm" style="width: 45px; height: 45px; border: 2px solid #e9ecef;">
@@ -53,7 +53,7 @@
                     </div>
                     <div class="col-md-5 text-md-end">
                         <div class="text-uppercase text-muted fw-bold small" style="font-size: 0.75rem; letter-spacing: 0.5px;">Kota Tujuan</div>
-                        <div class="fs-4 fw-bold text-dark mt-1">{{ $ticket->schedule->route->destination }}</div>
+                        <div class="fs-4 fw-bold text-dark mt-1">{{ $booking->schedule->route->destination }}</div>
                     </div>
                 </div>
 
@@ -68,15 +68,15 @@
                 <div class="row g-4 mb-4">
                     <div class="col-md-4 col-6">
                         <div class="text-muted small fw-semibold"><i class="bi bi-calendar3 text-primary me-1"></i> Tanggal Berangkat</div>
-                        <div class="fw-bold text-dark mt-1 fs-6">{{ $ticket->schedule->departure_date->locale('id')->isoFormat('D MMMM YYYY') }}</div>
+                        <div class="fw-bold text-dark mt-1 fs-6">{{ $booking->schedule->departure_date->locale('id')->isoFormat('D MMMM YYYY') }}</div>
                     </div>
                     <div class="col-md-4 col-6">
                         <div class="text-muted small fw-semibold"><i class="bi bi-clock text-primary me-1"></i> Jam Peluncuran</div>
-                        <div class="fw-bold text-dark mt-1 fs-6">{{ $ticket->schedule->departure_time }} WIB</div>
+                        <div class="fw-bold text-dark mt-1 fs-6">{{ \Carbon\Carbon::parse($booking->schedule->departure_time)->format('H:i') }} WIB</div>
                     </div>
                     <div class="col-md-4 col-12">
                         <div class="text-muted small fw-semibold"><i class="bi bi-bus-front text-primary me-1"></i> Kelas / Tipe Bus</div>
-                        <div class="fw-bold text-primary mt-1 fs-6 text-uppercase">{{ $ticket->schedule->bus->name }}</div>
+                        <div class="fw-bold text-primary mt-1 fs-6 text-uppercase">{{ $booking->schedule->bus->name }}</div>
                     </div>
                 </div>
 
@@ -87,8 +87,8 @@
                             <div class="text-uppercase text-muted fw-bold mb-2" style="font-size: 0.7rem; letter-spacing: 0.5px;">Informasi Valid Penumpang</div>
                             <div class="fw-bold text-dark fs-5 mb-1">{{ $ticket->passenger_name }}</div>
                             <div class="text-muted small">
-                                <span class="me-3"><i class="bi bi-telephone me-1"></i> {{ $ticket->passenger_phone }}</span>
-                                <span class="d-block d-sm-inline mt-1 mt-sm-0"><i class="bi bi-envelope me-1"></i> {{ $ticket->passenger_email }}</span>
+                                <span class="me-3"><i class="bi bi-telephone me-1"></i> {{ $booking->passenger_phone }}</span>
+                                <span class="d-block d-sm-inline mt-1 mt-sm-0"><i class="bi bi-envelope me-1"></i> {{ $booking->passenger_email }}</span>
                             </div>
                         </div>
                     </div>
@@ -96,7 +96,7 @@
                         <div class="p-3 border rounded-3 text-center bg-primary bg-opacity-10 h-100 d-flex flex-column justify-content-center align-items-center" style="border: 1px dashed #0d6efd !important;">
                             <div class="text-uppercase text-primary fw-bold small" style="font-size: 0.75rem; letter-spacing: 0.5px;">NOMOR KURSI</div>
                             <div class="display-6 fw-bold text-primary my-1">{{ $ticket->seat->seat_number }}</div>
-                            <div class="text-muted" style="font-size: 0.65rem;">Ref: {{ $ticket->transaction->reference_number ?? $booking->booking_code }}</div>
+                            <div class="text-muted" style="font-size: 0.65rem;">Ref: {{ $booking->transaction->reference_number ?? $booking->booking_code }}</div>
                         </div>
                     </div>
                 </div>

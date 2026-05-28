@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Booking;
+use App\Models\BookingDetail;
 use App\Models\Schedule;
 use App\Models\Seat;
 use App\Models\Transaction;
@@ -20,7 +21,7 @@ class BookingController extends Controller
      */
     public function create(Schedule $schedule): View
     {
-        $schedule->load(['route', 'bus', 'seats.booking']);
+        $schedule->load(['route', 'bus.seats', 'details']);
         return view('bookings.create', compact('schedule'));
     }
 
@@ -31,8 +32,8 @@ class BookingController extends Controller
     {
         $validated = $request->validate([
             'seat_ids' => ['required', 'array', 'min:1'],
-            'seat_ids.*' => ['exists:seats,id'],
-            'passenger_names' => ['required', 'array'],
+            'seat_ids.*' => ['distinct', 'exists:kursi,id'],
+            'passenger_names' => ['required', 'array', 'min:1'],
             'passenger_phone' => ['required', 'string', 'max:20'],
             'passenger_email' => ['required', 'email', 'max:255'],
             'notes' => ['nullable', 'string', 'max:500'],
@@ -40,74 +41,75 @@ class BookingController extends Controller
         ]);
 
         try {
-            // Membuat token acak unik untuk menyatukan rombongan pesanan ini
             $groupToken = Str::upper(Str::random(6));
             $paymentReference = 'TX-' . now()->format('Ymd') . '-' . $groupToken;
             $jumlahKursi = count($validated['seat_ids']);
             $totalHarga = $schedule->price * $jumlahKursi;
 
-            $firstBooking = DB::transaction(function () use ($schedule, $validated, $paymentReference, $totalHarga, $groupToken) {
-
+            $booking = DB::transaction(function () use ($schedule, $validated, $paymentReference, $totalHarga) {
                 $seatIds = $validated['seat_ids'];
-                $firstBooking = null;
+                $passengerNames = $validated['passenger_names'];
 
-                // Loop membuat baris Booking per kursi
-                foreach ($seatIds as $index => $seatId) {
+                $primaryPassenger = '';
+                foreach ($seatIds as $seatId) {
+                    if (!empty($passengerNames[$seatId])) {
+                        $primaryPassenger = $passengerNames[$seatId];
+                        break;
+                    }
+                }
+                if ($primaryPassenger === '') {
+                    $primaryPassenger = is_array($passengerNames) ? (string) reset($passengerNames) : (string) $passengerNames;
+                }
 
+                $booking = Booking::create([
+                    'booking_code' => 'BK-' . now()->format('Ymd') . '-' . Str::upper(Str::random(6)),
+                    'user_id' => Auth::id(),
+                    'schedule_id' => $schedule->id,
+                    'passenger_name' => $primaryPassenger,
+                    'passenger_phone' => $validated['passenger_phone'],
+                    'passenger_email' => $validated['passenger_email'],
+                    'notes' => $validated['notes'] ?? null,
+                    'status' => 'pending',
+                ]);
+
+                foreach ($seatIds as $seatId) {
                     $seat = Seat::where('id', $seatId)
-                        ->where('schedule_id', $schedule->id)
+                        ->where('bus_id', $schedule->bus_id)
                         ->lockForUpdate()
                         ->firstOrFail();
 
-                    if ($seat->status !== 'available') {
+                    $alreadyTaken = BookingDetail::where('schedule_id', $schedule->id)
+                        ->where('seat_id', $seat->id)
+                        ->lockForUpdate()
+                        ->exists();
+
+                    if ($alreadyTaken) {
                         throw new \Exception('Salah satu kursi pilihan Anda sudah terisi, silakan pilih kursi lain.');
                     }
 
-                    // Menentukan nama penumpang yang sesuai dengan ID kursi
-                    $namaPenumpangKursi = isset($validated['passenger_names'][$seatId]) 
-                        ? $validated['passenger_names'][$seatId] 
-                        : (is_array($validated['passenger_names']) ? head($validated['passenger_names']) : $validated['passenger_names']);
+                    $namaPenumpangKursi = $passengerNames[$seatId] ?? (is_array($passengerNames) ? reset($passengerNames) : $passengerNames);
 
-                    // KUNCI SOLUSI UNIQUE CONSTRAINT: Kode booking dipastikan berbeda sedikit di bagian belakang
-                    // tapi memiliki token group yang sama di tengahnya agar mudah dicari berkelompok.
-                    $uniqueBookingCode = 'BK-' . now()->format('Ymd') . '-' . $groupToken . ($index + 1);
-
-                    $booking = Booking::create([
-                        'booking_code' => $uniqueBookingCode,
-                        'user_id' => Auth::id(),
+                    BookingDetail::create([
+                        'booking_id' => $booking->id,
                         'schedule_id' => $schedule->id,
                         'seat_id' => $seat->id,
-                        'passenger_name' => $namaPenumpangKursi,
-                        'passenger_phone' => $validated['passenger_phone'],
-                        'passenger_email' => $validated['passenger_email'],
-                        'notes' => $validated['notes'] ?? null,
-                        'status' => 'pending',
-                    ]);
-
-                    $seat->update([
+                        'passenger_name' => (string) $namaPenumpangKursi,
                         'status' => 'reserved',
-                        'booking_id' => $booking->id,
                     ]);
-
-                    // Mengamankan booking pertama sebagai perwakilan relasi di tabel transactions
-                    if ($firstBooking === null) {
-                        $firstBooking = $booking;
-                    }
                 }
 
-                // Buat 1 data Transaksi tunggal yang mengikat total seluruh harga kursi rombongan
                 Transaction::create([
-                    'booking_id' => $firstBooking->id, // Mengikat ke booking perwakilan pertama
+                    'booking_id' => $booking->id,
                     'payment_method' => $validated['payment_method'],
                     'amount' => $totalHarga,
                     'status' => 'pending',
                     'reference_number' => $paymentReference,
                 ]);
 
-                return $firstBooking;
+                return $booking;
             });
 
-            return redirect()->route('bookings.payment', $firstBooking)
+            return redirect()->route('bookings.payment', $booking)
                 ->with('success', 'Booking berhasil, silakan lakukan pembayaran sekaligus untuk ' . $jumlahKursi . ' kursi.');
 
         } catch (\Exception $e) {
@@ -120,23 +122,19 @@ class BookingController extends Controller
      */
     public function payment(Booking $booking): View
     {
-        $booking->load(['schedule.route', 'schedule.bus', 'seat', 'transaction']);
+        $booking->load(['schedule.route', 'schedule.bus', 'details.seat', 'transaction']);
 
         abort_unless(
             Auth::check() && Auth::id() === $booking->user_id || Auth::guard('admin')->check(),
             403
         );
 
-        // KUNCI PENCARIAN GRUP: Mengambil token grup dari bagian tengah kode booking yang aktif
-        // Contoh: BK-20260523-DUUDP51 -> Tokennya adalah 'DUUDP5'
-        $groupToken = explode('-', $booking->booking_code)[2] ?? '';
-        $groupToken = substr($groupToken, 0, 6);
+        $allDetails = $booking->details;
 
-        $allBookings = Booking::where('booking_code', 'LIKE', "%-{$groupToken}%")
-            ->with('seat')
-            ->get();
-
-        return view('bookings.payment', compact('booking', 'allBookings'));
+        return view('bookings.payment', [
+            'booking' => $booking,
+            'allDetails' => $allDetails,
+        ]);
     }
 
 
@@ -153,26 +151,18 @@ class BookingController extends Controller
                 throw new \Exception('Data transaksi tidak valid.');
             }
 
-            // Dapatkan kode token grup rombongan kursi dari string booking_code
-            $groupToken = explode('-', $booking->booking_code)[2] ?? '';
-            $groupToken = substr($groupToken, 0, 6);
-
-            DB::transaction(function () use ($refNumber, $groupToken) {
-                // 1. Set status transaksi menjadi lunas
+            DB::transaction(function () use ($refNumber, $booking) {
                 Transaction::where('reference_number', $refNumber)->update([
                     'status' => 'lunas',
-                    'paid_at' => now()
+                    'paid_at' => now(),
                 ]);
 
-                // 2. Set status seluruh tiket rombongan kursi menjadi confirmed
-                Booking::where('booking_code', 'LIKE', "%-{$groupToken}%")->update([
-                    'status' => 'confirmed'
+                $booking->update([
+                    'status' => 'confirmed',
                 ]);
 
-                // 3. Set status seluruh nomor kursi di dalam bus menjadi booked
-                $bookingIds = Booking::where('booking_code', 'LIKE', "%-{$groupToken}%")->pluck('id');
-                \App\Models\Seat::whereIn('booking_id', $bookingIds)->update([
-                    'status' => 'booked'
+                BookingDetail::where('booking_id', $booking->id)->update([
+                    'status' => 'booked',
                 ]);
             });
 
@@ -192,21 +182,19 @@ class BookingController extends Controller
      */
     public function show(Booking $booking): View
     {
-        $booking->load(['schedule.route', 'schedule.bus', 'seat', 'transaction', 'user']);
+        $booking->load(['schedule.route', 'schedule.bus', 'details.seat', 'transaction', 'user']);
 
         abort_unless(
             Auth::check() && Auth::id() === $booking->user_id || Auth::guard('admin')->check(),
             403
         );
 
-        $groupToken = explode('-', $booking->booking_code)[2] ?? '';
-        $groupToken = substr($groupToken, 0, 6);
+        $allDetails = $booking->details;
 
-        $allBookings = Booking::where('booking_code', 'LIKE', "%-{$groupToken}%")
-            ->with('seat')
-            ->get();
-
-        return view('bookings.show', compact('booking', 'allBookings'));
+        return view('bookings.show', [
+            'booking' => $booking,
+            'allDetails' => $allDetails,
+        ]);
     }
 
     /**
@@ -214,14 +202,9 @@ class BookingController extends Controller
      */
     public function ticket(Booking $booking): View
     {
-        $booking->load(['schedule.route', 'schedule.bus', 'seat', 'transaction']);
+        $booking->load(['schedule.route', 'schedule.bus', 'details.seat', 'transaction']);
 
-        $groupToken = explode('-', $booking->booking_code)[2] ?? '';
-        $groupToken = substr($groupToken, 0, 6);
-
-        $tiketPilihan = Booking::where('booking_code', 'LIKE', "%-{$groupToken}%")
-            ->with(['schedule.route', 'schedule.bus', 'seat', 'transaction'])
-            ->get();
+        $tiketPilihan = $booking->details;
 
         return view('bookings.ticket', [
             'booking' => $booking,
@@ -238,18 +221,6 @@ class BookingController extends Controller
             ->with(['schedule.route', 'schedule.bus', 'transaction'])
             ->latest()
             ->get();
-
-        // KUNCI HALAMAN INDEX: Mengelompokkan list riwayat berdasarkan token grup di dalam kode booking.
-        // Pilih perwakilan yang punya transaksi agar status lunas tidak hilang di UI.
-        $bookings = $bookings
-            ->groupBy(function ($item) {
-                $groupToken = explode('-', $item->booking_code)[2] ?? '';
-                return substr($groupToken, 0, 6);
-            })
-            ->map(function ($group) {
-                return $group->firstWhere('transaction') ?? $group->first();
-            })
-            ->values();
 
         return view('bookings.index', compact('bookings'));
     }

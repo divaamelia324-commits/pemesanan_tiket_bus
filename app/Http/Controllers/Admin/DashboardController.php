@@ -26,7 +26,7 @@ class DashboardController extends Controller
             'inactiveBusCount' => Bus::where('status', 'inactive')->count(),
             'todayScheduleCount' => Schedule::whereDate('departure_date', $today)->count(),
             'upcomingScheduleCount' => Schedule::whereDate('departure_date', '>=', $today)->where('status', 'active')->count(),
-            'recentBookings' => Booking::with(['user', 'schedule.route', 'seat', 'transaction'])
+            'recentBookings' => Booking::with(['user', 'schedule.route', 'details.seat', 'transaction'])
                 ->latest()
                 ->take(6)
                 ->get(),

@@ -15,7 +15,7 @@ class BookingController extends Controller
         $filters = $request->only(['q', 'status', 'date_from', 'date_to', 'print']);
 
         $query = Booking::query()
-            ->with(['user', 'schedule.route', 'seat', 'transaction'])
+            ->with(['user', 'schedule.route', 'details.seat', 'transaction'])
             ->latest();
 
         if (!empty($filters['q'])) {
@@ -56,7 +56,7 @@ class BookingController extends Controller
 
     public function show(Booking $booking): View
     {
-        $booking->load(['user', 'schedule.route', 'schedule.bus', 'seat', 'transaction']);
+        $booking->load(['user', 'schedule.route', 'schedule.bus', 'details.seat', 'transaction']);
 
         return view('admin.bookings.show', compact('booking'));
     }

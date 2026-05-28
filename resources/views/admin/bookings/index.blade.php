@@ -99,7 +99,10 @@
                                     <i class="bi bi-arrow-right-short text-muted small"></i>
                                     <span class="small fw-semibold text-dark">{{ $booking->schedule->route->destination }}</span>
                                 </div>
-                                <div class="badge text-bg-light border small mt-1">Kursi {{ $booking->seat->seat_number }}</div>
+                                @php
+                                    $seatNumbers = $booking->details->pluck('seat.seat_number')->join(', ');
+                                @endphp
+                                <div class="badge text-bg-light border small mt-1">Kursi {{ $seatNumbers ?: '-' }}</div>
                             </td>
                             <td class="text-center">
                                 @php

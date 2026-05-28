@@ -11,7 +11,7 @@ return new class extends Migration
      */
    public function up(): void
 {
-    Schema::table('buses', function (Blueprint $table) {
+    Schema::table('bus', function (Blueprint $table) {
         // Kita tambah rating saja, karena 'facilities' sudah ada di seeder kamu
         $table->decimal('rating', 3, 1)->default(5.0)->after('name'); 
     });
@@ -19,7 +19,7 @@ return new class extends Migration
 
 public function down(): void
 {
-    Schema::table('buses', function (Blueprint $table) {
+    Schema::table('bus', function (Blueprint $table) {
         $table->dropColumn(['rating', 'fasilitas']);
     });
 }

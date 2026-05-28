@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('routes', function (Blueprint $table) {
+        Schema::create('rute', function (Blueprint $table) {
             $table->id();
             $table->string('origin');
             $table->string('destination');
@@ -21,6 +21,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('routes');
+        Schema::dropIfExists('rute');
     }
 };

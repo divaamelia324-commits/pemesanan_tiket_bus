@@ -12,6 +12,8 @@ class Transaction extends Model
 {
     use HasFactory;
 
+    protected $table = 'pembayaran';
+
     protected $fillable = [
         'booking_id',
         'payment_method',

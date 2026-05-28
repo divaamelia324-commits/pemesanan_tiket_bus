@@ -32,7 +32,7 @@
         };
 
         // Kumpulkan semua nomor kursi untuk display ringkasan atas
-        $daftarNomorKursi = $allBookings->pluck('seat.seat_number')->join(', ');
+        $daftarNomorKursi = $allDetails->pluck('seat.seat_number')->join(', ');
     @endphp
 
     <div class="surface p-4 p-lg-5 mb-4">
@@ -55,20 +55,39 @@
         </div>
     </div>
 
+    <div class="stepper step-4 mt-3 mb-4">
+        <span class="step completed">
+            <span class="step-index">1</span>
+            <span class="step-label">Cari</span>
+        </span>
+        <span class="step completed">
+            <span class="step-index">2</span>
+            <span class="step-label">Booking</span>
+        </span>
+        <span class="step completed">
+            <span class="step-index">3</span>
+            <span class="step-label">Bayar</span>
+        </span>
+        <span class="step completed">
+            <span class="step-index">4</span>
+            <span class="step-label">E-ticket</span>
+        </span>
+    </div>
+
     <div class="row g-4">
         {{-- SISI KIRI: DAFTAR PENUMPANG DALAM GRUP BOOKING INI --}}
         <div class="col-lg-8">
             <h5 class="fw-bold mb-3"><i class="bi bi-people me-2"></i>Daftar Kursi & Penumpang</h5>
             
             <div class="d-flex flex-column gap-3">
-                @foreach ($allBookings as $item)
+                @foreach ($allDetails as $item)
                     <div class="surface p-4 shadow-sm border-start border-4 border-primary">
                         <div class="row align-items-center g-3">
                             <div class="col-md-7">
                                 <div class="text-uppercase small text-muted fw-bold mb-1" style="font-size:0.75rem;">Nama Penumpang</div>
                                 <div class="fw-bold fs-5 text-dark">{{ $item->passenger_name }}</div>
                                 <div class="text-muted small mt-1">
-                                    No. Telepon: <span class="text-dark fw-medium">{{ $item->passenger_phone }}</span>
+                                    No. Telepon: <span class="text-dark fw-medium">{{ $booking->passenger_phone }}</span>
                                 </div>
                             </div>
                             <div class="col-md-5 text-md-end border-start-md">
@@ -102,7 +121,7 @@
                     </div>
                     <div class="col-6">
                         <div class="text-uppercase small text-muted fw-semibold">Jam Keberangkatan</div>
-                        <div class="fw-bold text-dark small">{{ $booking->schedule->departure_time }} WIB</div>
+                        <div class="fw-bold text-dark small">{{ \Carbon\Carbon::parse($booking->schedule->departure_time)->format('H:i') }} WIB</div>
                     </div>
                 </div>
 
@@ -116,9 +135,9 @@
                 </div>
 
                 <div class="d-flex justify-content-between align-items-center mb-4">
-                    <span class="text-muted small">Total Tagihan ({{ $allBookings->count() }} Kursi):</span>
+                    <span class="text-muted small">Total Tagihan ({{ $allDetails->count() }} Kursi):</span>
                     <span class="fw-bold text-danger fs-5">
-                        Rp {{ number_format(optional($transaction)->amount ?? ($booking->schedule->price * $allBookings->count()), 0, ',', '.') }}
+                        Rp {{ number_format(optional($transaction)->amount ?? ($booking->schedule->price * $allDetails->count()), 0, ',', '.') }}
                     </span>
                 </div>
 

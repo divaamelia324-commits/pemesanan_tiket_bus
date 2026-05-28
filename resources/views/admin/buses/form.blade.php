@@ -1,5 +1,9 @@
 @php($editing = isset($bus))
 @php($currentBus = $editing ? $bus : null)
+@php($standardClasses = ['Executive', 'Super Executive', 'Sleeper', 'VIP'])
+@php($currentClass = old('class_type', $currentBus->class_type ?? ''))
+@php($isCustomClass = $currentClass && !in_array($currentClass, $standardClasses, true))
+@php($selectedClass = $isCustomClass ? 'custom' : $currentClass)
 
 <form method="POST" action="{{ $action }}" class="row g-4">
     @csrf
@@ -25,21 +29,40 @@
 
     <div class="col-md-4">
         <label class="form-label fw-bold small text-muted">KELAS</label>
-        <select name="class_type" class="form-select" required>
+        <select name="class_type" id="classType" class="form-select" required>
             <option value="" disabled {{ !$editing ? 'selected' : '' }}>Pilih Kelas...</option>
-            <option value="Executive" @selected(old('class_type', $currentBus->class_type ?? '') === 'Executive')>Executive</option>
-            <option value="Super Executive" @selected(old('class_type', $currentBus->class_type ?? '') === 'Super Executive')>Super Executive</option>
-            <option value="VIP" @selected(old('class_type', $currentBus->class_type ?? '') === 'VIP')>VIP</option>
-            <option value="Economy" @selected(old('class_type', $currentBus->class_type ?? '') === 'Economy')>Economy</option>
+            <option value="Executive" @selected($selectedClass === 'Executive')>Executive</option>
+            <option value="Super Executive" @selected($selectedClass === 'Super Executive')>Super Executive</option>
+            <option value="Sleeper" @selected($selectedClass === 'Sleeper')>Sleeper (Grand Captain)</option>
+            <option value="VIP" @selected($selectedClass === 'VIP')>VIP</option>
+            <option value="custom" @selected($selectedClass === 'custom')>Tambah Kelas Baru...</option>
         </select>
+        <input
+            type="text"
+            name="class_type_custom"
+            id="classTypeCustom"
+            class="form-control mt-2"
+            placeholder="Nama kelas baru"
+            value="{{ old('class_type_custom', $isCustomClass ? $currentClass : '') }}"
+            style="display: none;"
+        >
     </div>
 
     <div class="col-md-4">
         <label class="form-label fw-bold small text-muted">KAPASITAS KURSI</label>
         <div class="input-group">
             <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-people"></i></span>
-            <input type="number" name="seat_capacity" class="form-control border-start-0 ps-0" value="{{ old('seat_capacity', $currentBus->seat_capacity ?? 30) }}" required>
+            <select name="seat_capacity" id="seatCapacity" class="form-select border-start-0 ps-0" data-current="{{ old('seat_capacity', $currentBus->seat_capacity ?? '') }}" required>
+                @if($editing)
+                    <option value="{{ old('seat_capacity', $currentBus->seat_capacity ?? '') }}" selected>
+                        {{ old('seat_capacity', $currentBus->seat_capacity ?? '') }} Kursi
+                    </option>
+                @else
+                    <option value="" disabled selected>Pilih kapasitas...</option>
+                @endif
+            </select>
         </div>
+        <div class="form-text text-muted" id="seatCapacityHint">Kapasitas akan menyesuaikan kelas bus.</div>
     </div>
 
     <div class="col-md-4">
@@ -66,3 +89,75 @@
         </div>
     </div>
 </form>
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const classType = document.getElementById('classType');
+        const classTypeCustom = document.getElementById('classTypeCustom');
+        const seatCapacityInput = document.getElementById('seatCapacity');
+        const seatCapacityHint = document.getElementById('seatCapacityHint');
+        if (!seatCapacityInput || !classType || !classTypeCustom || !seatCapacityHint) return;
+
+        const seatOptionsByClass = {
+            'Executive': [30, 31, 32, 33, 34],
+            'Super Executive': [20, 21],
+            'Sleeper': [21],
+            'VIP': [32, 33, 34, 35, 36, 37, 38, 39, 40],
+            'custom': Array.from({ length: 31 }, (_, i) => i + 20),
+        };
+
+        const seatHintByClass = {
+            'Executive': 'Konfigurasi 2-2 (30-34 kursi).',
+            'Super Executive': 'Konfigurasi 2-1 (20-21 kursi) + toilet.',
+            'Sleeper': 'Konfigurasi 1-1 bertingkat (21 kursi) + toilet.',
+            'VIP': 'Konfigurasi 2-2 / 2-3 (hingga 40 kursi).',
+            'custom': 'Pilih kapasitas sesuai kelas baru.',
+        };
+
+        const syncCustomClass = () => {
+            const isCustom = classType.value === 'custom';
+            classTypeCustom.style.display = isCustom ? 'block' : 'none';
+            classTypeCustom.required = isCustom;
+        };
+
+        const syncSeatCapacity = () => {
+            const selectedClass = classType.value;
+            const options = seatOptionsByClass[selectedClass] || [];
+            const currentValue = seatCapacityInput.getAttribute('data-current');
+            seatCapacityInput.innerHTML = '';
+
+            if (!options.length) {
+                const emptyOption = document.createElement('option');
+                emptyOption.value = '';
+                emptyOption.textContent = 'Pilih kapasitas...';
+                emptyOption.disabled = true;
+                emptyOption.selected = true;
+                seatCapacityInput.appendChild(emptyOption);
+                return;
+            }
+
+            options.forEach((value, index) => {
+                const opt = document.createElement('option');
+                opt.value = value;
+                opt.textContent = `${value} Kursi`;
+                if (currentValue && Number(currentValue) === value) {
+                    opt.selected = true;
+                } else if (!currentValue && index === 0) {
+                    opt.selected = true;
+                }
+                seatCapacityInput.appendChild(opt);
+            });
+
+            seatCapacityHint.textContent = seatHintByClass[selectedClass] || 'Kapasitas akan menyesuaikan kelas bus.';
+        };
+
+        classType.addEventListener('change', () => {
+            syncCustomClass();
+            syncSeatCapacity();
+        });
+        syncCustomClass();
+        syncSeatCapacity();
+    });
+</script>
+@endpush

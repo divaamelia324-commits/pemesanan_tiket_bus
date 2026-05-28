@@ -12,7 +12,7 @@ class TravelRoute extends Model
 {
     use HasFactory;
 
-    protected $table = 'routes';
+    protected $table = 'rute';
 
     protected $fillable = [
         'origin',

@@ -31,54 +31,154 @@
     color:#0ea5e9;
 }
 
-.stepper .step.active{
-    color:#0d6efd;
-    font-weight:bold;
-}
 
 /* ========================= */
 /* BUS LAYOUT 2-3 */
 /* ========================= */
 .bus-layout{
+    --seat-size: 68px;
+    --seat-gap: 12px;
+    --row-gap: 18px;
+    --aisle-width: 55px;
+    --left-count: 2;
+    --right-count: 3;
+    --full-row-count: 6;
+    --left-group-width: calc((var(--left-count) * var(--seat-size)) + ((var(--left-count) - 1) * var(--seat-gap)));
+    --right-group-width: calc((var(--right-count) * var(--seat-size)) + ((var(--right-count) - 1) * var(--seat-gap)));
+    --row-width: calc(var(--left-group-width) + var(--aisle-width) + var(--right-group-width) + (2 * var(--row-gap)));
+    --full-row-width: calc((var(--full-row-count) * var(--seat-size)) + ((var(--full-row-count) - 1) * var(--seat-gap)));
     display:flex;
     flex-direction:column;
     gap:14px;
     margin-top:20px;
+    align-items:center;
 }
 
-.driver-wrapper{
+.bus-front{
     display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:var(--row-gap);
+    width:var(--row-width);
+    margin:0 auto 12px;
+}
+
+.door-slot{
+    width:var(--left-group-width);
+    display:flex;
+    align-items:center;
+    justify-content:flex-start;
+}
+
+.door{
+    width:var(--seat-size);
+    height:var(--seat-size);
+    border-radius:16px;
+    border:2px dashed #94a3b8;
+    background:#f8fafc;
+    color:#64748b;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:26px;
+}
+
+.driver-slot{
+    width:var(--right-group-width);
+    display:flex;
+    align-items:center;
     justify-content:flex-end;
-    margin-bottom:10px;
 }
 
 .driver-seat{
-    width:70px;
-    height:70px;
+    width:var(--seat-size);
+    height:var(--seat-size);
     border-radius:18px;
     background:#1d4ed8;
     color:white;
     display:flex;
     align-items:center;
     justify-content:center;
-    font-size:28px;
+    font-size:26px;
 }
 
 .bus-row{
     display:flex;
     align-items:center;
-    justify-content:center;
-    gap:18px;
+    justify-content:space-between;
+    gap:var(--row-gap);
     min-height:80px;
+    width:var(--row-width);
+}
+
+.bus-row.full-row{
+    width:var(--full-row-width);
+    justify-content:center;
+    gap:var(--seat-gap);
 }
 
 .seat-group{
     display:flex;
-    gap:12px;
+    gap:var(--seat-gap);
+}
+
+.seat-group.left{ width:var(--left-group-width); }
+.seat-group.right{ width:var(--right-group-width); }
+.seat-group.full{
+    width:var(--full-row-width);
+    justify-content:space-between;
+}
+
+.deck-label{
+    width:var(--row-width);
+    text-transform:uppercase;
+    font-size:0.7rem;
+    font-weight:800;
+    letter-spacing:0.08em;
+    color:#64748b;
+    margin:8px 0 -4px;
+}
+
+.deck-toggle{
+    width:var(--row-width);
+    display:flex;
+    gap:8px;
+    margin-bottom:6px;
+}
+
+.deck-toggle .btn{
+    padding:6px 12px;
+    border-radius:999px;
+    font-size:0.75rem;
+    font-weight:800;
+}
+
+.toilet-block{
+    width:var(--right-group-width);
+    height:var(--seat-size);
+    border-radius:16px;
+    border:2px dashed #93c5fd;
+    background:#eff6ff;
+    color:#1d4ed8;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    font-weight:800;
+    font-size:0.85rem;
+}
+
+.door-row{
+    width:var(--row-width);
+}
+
+.door-row .seat-ghost{
+    width:var(--right-group-width);
+    height:var(--seat-size);
 }
 
 .bus-aisle{
-    width:55px;
+    width:var(--aisle-width);
 }
 
 .seat-item input{
@@ -86,8 +186,8 @@
 }
 
 .seat-label{
-    width:68px;
-    height:68px;
+    width:var(--seat-size);
+    height:var(--seat-size);
     border-radius:18px;
     background:white;
     border:2px solid #e5e7eb;
@@ -122,18 +222,15 @@
 }
 
 @media(max-width:768px){
+    .bus-layout{
+        --seat-size: 52px;
+        --seat-gap: 8px;
+        --row-gap: 12px;
+        --aisle-width: 20px;
+    }
+
     .seat-label{
-        width:52px;
-        height:52px;
         font-size:15px;
-    }
-
-    .bus-aisle{
-        width:20px;
-    }
-
-    .seat-group{
-        gap:8px;
     }
 }
 </style>
@@ -168,7 +265,7 @@
                 <div class="text-muted small">
                     {{ $schedule->departure_date->format('d M Y') }}
                     •
-                    {{ $schedule->departure_time }}
+                    {{ \Carbon\Carbon::parse($schedule->departure_time)->format('H:i') }}
                     •
 
                     <span class="text-dark fw-semibold">
@@ -207,11 +304,23 @@
         </div>
     </div>
 
-    <div class="stepper mt-3">
-        <span class="step"><i class="bi bi-1-circle"></i> Cari</span>
-        <span class="step active"><i class="bi bi-2-circle"></i> Booking</span>
-        <span class="step"><i class="bi bi-3-circle"></i> Bayar</span>
-        <span class="step"><i class="bi bi-4-circle"></i> E-ticket</span>
+    <div class="stepper step-2 mt-3">
+        <span class="step completed">
+            <span class="step-index">1</span>
+            <span class="step-label">Cari</span>
+        </span>
+        <span class="step active">
+            <span class="step-index">2</span>
+            <span class="step-label">Booking</span>
+        </span>
+        <span class="step">
+            <span class="step-index">3</span>
+            <span class="step-label">Bayar</span>
+        </span>
+        <span class="step">
+            <span class="step-index">4</span>
+            <span class="step-label">E-ticket</span>
+        </span>
     </div>
 </div>
 
@@ -234,75 +343,294 @@
                 </div>
             </div>
 
-            <div class="bus-layout">
-                {{-- KEMUDI SUPIR --}}
-                <div class="driver-wrapper">
-                    <div class="driver-seat">
-                        <i class="bi bi-steering-wheel"></i>
+            @php
+                $seats = $schedule->seatsWithStatus->values();
+                $totalSeats = $seats->count();
+                $classType = strtolower($schedule->bus->class_type ?? '');
+                $layoutType = match ($classType) {
+                    'super executive' => '2-1',
+                    'executive' => '2-2',
+                    'sleeper' => '1-1',
+                    'vip' => ($schedule->bus->seat_capacity > 34 ? '2-3' : '2-2'),
+                    default => '2-2',
+                };
+                $layoutMap = [
+                    '2-3' => [2, 3],
+                    '2-2' => [2, 2],
+                    '2-1' => [2, 1],
+                    '1-1' => [1, 1],
+                ];
+                [$leftCount, $rightCount] = $layoutMap[$layoutType] ?? [2, 2];
+                $rowSize = $leftCount + $rightCount;
+                $hasToilet = str_contains(strtolower($schedule->bus->facilities ?? ''), 'toilet');
+                $useToiletBlock = $hasToilet && $layoutType === '2-3';
+                $fullRowCount = $layoutType === '2-3' ? 6 : $rowSize;
+                $simpleRows = $layoutType === '2-3' ? collect() : $seats->chunk($rowSize);
+                $deckSplitIndex = $layoutType === '1-1' ? (int) ceil($simpleRows->count() / 2) : null;
+            @endphp
+
+            <div class="bus-layout" style="--left-count: {{ $leftCount }}; --right-count: {{ $rightCount }}; --full-row-count: {{ $fullRowCount }};">
+
+                {{-- PINTU DEPAN + KEMUDI SUPIR --}}
+                <div class="bus-front" data-deck="deck-1">
+                    <div class="door-slot">
+                        <div class="door door-front" title="Pintu depan">
+                            <i class="bi bi-door-open"></i>
+                        </div>
+                    </div>
+                    <div class="bus-aisle"></div>
+                    <div class="driver-slot">
+                        <div class="driver-seat" title="Kursi supir">
+                            <i class="bi bi-steering-wheel"></i>
+                        </div>
                     </div>
                 </div>
 
-                {{-- LOOPING DETECT DENAH KURSI --}}
-                @foreach ($schedule->seats->values()->chunk(5) as $row)
-                    <div class="bus-row">
-                        {{-- KIRI 2 KURSI --}}
-                        <div class="seat-group">
-                            @foreach ($row->take(2) as $seat)
-                                @php
-                                    $occupied = in_array($seat->status, ['reserved', 'booked']);
-                                @endphp
-                                <div class="seat-item">
-                                    @if(!$occupied)
-                                        <input
-                                            type="checkbox"
-                                            form="booking-form"
-                                            id="seat-{{ $seat->id }}"
-                                            name="seat_ids[]"
-                                            value="{{ $seat->id }}"
-                                        >
-                                        <label for="seat-{{ $seat->id }}" class="seat-label">
-                                            {{ $seat->seat_number }}
-                                        </label>
-                                    @else
-                                        <label class="seat-label booked">
-                                            {{ $seat->seat_number }}
-                                        </label>
-                                    @endif
-                                </div>
-                            @endforeach
-                        </div>
+                @if($layoutType === '2-3')
+                    @php
+                        $lastRowCount = min($useToiletBlock ? 3 : 6, $totalSeats);
+                        $remainingAfterLast = $totalSeats - $lastRowCount;
+                        $doorRowCount = min(3, $remainingAfterLast);
+                        $normalSeatsCount = max(0, $totalSeats - $lastRowCount - $doorRowCount);
+                        $normalRows = $seats->take($normalSeatsCount)->chunk(5);
+                        $doorRowSeats = $seats->slice($normalSeatsCount, $doorRowCount);
+                        $lastRowSeats = $seats->slice($normalSeatsCount + $doorRowCount, $lastRowCount);
+                    @endphp
 
-                        {{-- LORONG JALAN --}}
-                        <div class="bus-aisle"></div>
+                    @foreach ($normalRows as $row)
+                        <div class="bus-row">
+                            <div class="seat-group left">
+                                @foreach ($row->take(2) as $seat)
+                                    @php
+                                        $occupied = in_array($seat->status, ['reserved', 'booked']);
+                                    @endphp
+                                    <div class="seat-item">
+                                        @if(!$occupied)
+                                            <input
+                                                type="checkbox"
+                                                form="booking-form"
+                                                id="seat-{{ $seat->id }}"
+                                                name="seat_ids[]"
+                                                value="{{ $seat->id }}"
+                                            >
+                                            <label for="seat-{{ $seat->id }}" class="seat-label">
+                                                {{ $seat->seat_number }}
+                                            </label>
+                                        @else
+                                            <label class="seat-label booked">
+                                                {{ $seat->seat_number }}
+                                            </label>
+                                        @endif
+                                    </div>
+                                @endforeach
+                            </div>
 
-                        {{-- KANAN 3 KURSI --}}
-                        <div class="seat-group">
-                            @foreach ($row->slice(2,3) as $seat)
-                                @php
-                                    $occupied = in_array($seat->status, ['reserved', 'booked']);
-                                @endphp
-                                <div class="seat-item">
-                                    @if(!$occupied)
-                                        <input
-                                            type="checkbox"
-                                            form="booking-form"
-                                            id="seat-{{ $seat->id }}"
-                                            name="seat_ids[]"
-                                            value="{{ $seat->id }}"
-                                        >
-                                        <label for="seat-{{ $seat->id }}" class="seat-label">
-                                            {{ $seat->seat_number }}
-                                        </label>
-                                    @else
-                                        <label class="seat-label booked">
-                                            {{ $seat->seat_number }}
-                                        </label>
-                                    @endif
-                                </div>
-                            @endforeach
+                            <div class="bus-aisle"></div>
+
+                            <div class="seat-group right">
+                                @foreach ($row->slice(2,3) as $seat)
+                                    @php
+                                        $occupied = in_array($seat->status, ['reserved', 'booked']);
+                                    @endphp
+                                    <div class="seat-item">
+                                        @if(!$occupied)
+                                            <input
+                                                type="checkbox"
+                                                form="booking-form"
+                                                id="seat-{{ $seat->id }}"
+                                                name="seat_ids[]"
+                                                value="{{ $seat->id }}"
+                                            >
+                                            <label for="seat-{{ $seat->id }}" class="seat-label">
+                                                {{ $seat->seat_number }}
+                                            </label>
+                                        @else
+                                            <label class="seat-label booked">
+                                                {{ $seat->seat_number }}
+                                            </label>
+                                        @endif
+                                    </div>
+                                @endforeach
+                            </div>
                         </div>
-                    </div>
-                @endforeach
+                    @endforeach
+
+                    @if($doorRowSeats->isNotEmpty())
+                        <div class="bus-row door-row">
+                            <div class="door-slot">
+                                <div class="door door-rear" title="Pintu belakang">
+                                    <i class="bi bi-door-open"></i>
+                                </div>
+                            </div>
+                            <div class="bus-aisle"></div>
+                            <div class="seat-group right">
+                                @foreach ($doorRowSeats as $seat)
+                                    @php
+                                        $occupied = in_array($seat->status, ['reserved', 'booked']);
+                                    @endphp
+                                    <div class="seat-item">
+                                        @if(!$occupied)
+                                            <input
+                                                type="checkbox"
+                                                form="booking-form"
+                                                id="seat-{{ $seat->id }}"
+                                                name="seat_ids[]"
+                                                value="{{ $seat->id }}"
+                                            >
+                                            <label for="seat-{{ $seat->id }}" class="seat-label">
+                                                {{ $seat->seat_number }}
+                                            </label>
+                                        @else
+                                            <label class="seat-label booked">
+                                                {{ $seat->seat_number }}
+                                            </label>
+                                        @endif
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+
+                    @if($lastRowSeats->isNotEmpty())
+                        @if($useToiletBlock)
+                            <div class="bus-row full-row">
+                                <div class="toilet-block" title="Toilet">
+                                    <i class="bi bi-droplet-half"></i> Toilet
+                                </div>
+                                <div class="seat-group right">
+                                    @foreach ($lastRowSeats as $seat)
+                                        @php
+                                            $occupied = in_array($seat->status, ['reserved', 'booked']);
+                                        @endphp
+                                        <div class="seat-item">
+                                            @if(!$occupied)
+                                                <input
+                                                    type="checkbox"
+                                                    form="booking-form"
+                                                    id="seat-{{ $seat->id }}"
+                                                    name="seat_ids[]"
+                                                    value="{{ $seat->id }}"
+                                                >
+                                                <label for="seat-{{ $seat->id }}" class="seat-label">
+                                                    {{ $seat->seat_number }}
+                                                </label>
+                                            @else
+                                                <label class="seat-label booked">
+                                                    {{ $seat->seat_number }}
+                                                </label>
+                                            @endif
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @else
+                            <div class="bus-row full-row">
+                                <div class="seat-group full">
+                                    @foreach ($lastRowSeats as $seat)
+                                        @php
+                                            $occupied = in_array($seat->status, ['reserved', 'booked']);
+                                        @endphp
+                                        <div class="seat-item">
+                                            @if(!$occupied)
+                                                <input
+                                                    type="checkbox"
+                                                    form="booking-form"
+                                                    id="seat-{{ $seat->id }}"
+                                                    name="seat_ids[]"
+                                                    value="{{ $seat->id }}"
+                                                >
+                                                <label for="seat-{{ $seat->id }}" class="seat-label">
+                                                    {{ $seat->seat_number }}
+                                                </label>
+                                            @else
+                                                <label class="seat-label booked">
+                                                    {{ $seat->seat_number }}
+                                                </label>
+                                            @endif
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endif
+                    @endif
+                @else
+                    @if($layoutType === '1-1')
+                        <div class="deck-toggle">
+                            <button type="button" class="btn btn-ghost btn-sm" data-deck-toggle="deck-1">Deck 1</button>
+                            <button type="button" class="btn btn-brand btn-sm" data-deck-toggle="deck-2">Deck 2</button>
+                        </div>
+                    @endif
+
+                    @foreach ($simpleRows as $rowIndex => $row)
+                        @php
+                            $deckLabel = $layoutType === '1-1' && $deckSplitIndex ? ($rowIndex < $deckSplitIndex ? 'deck-1' : 'deck-2') : 'deck-1';
+                        @endphp
+
+                        <div class="bus-row" data-deck="{{ $deckLabel }}" style="display: {{ $layoutType === '1-1' && $deckLabel === 'deck-1' ? 'none' : 'flex' }};">
+                            <div class="seat-group left">
+                                @foreach ($row->take($leftCount) as $seat)
+                                    @php
+                                        $occupied = in_array($seat->status, ['reserved', 'booked']);
+                                    @endphp
+                                    <div class="seat-item">
+                                        @if(!$occupied)
+                                            <input
+                                                type="checkbox"
+                                                form="booking-form"
+                                                id="seat-{{ $seat->id }}"
+                                                name="seat_ids[]"
+                                                value="{{ $seat->id }}"
+                                            >
+                                            <label for="seat-{{ $seat->id }}" class="seat-label">
+                                                {{ $seat->seat_number }}
+                                            </label>
+                                        @else
+                                            <label class="seat-label booked">
+                                                {{ $seat->seat_number }}
+                                            </label>
+                                        @endif
+                                    </div>
+                                @endforeach
+                            </div>
+
+                            <div class="bus-aisle"></div>
+
+                            <div class="seat-group right">
+                                @foreach ($row->slice($leftCount, $rightCount) as $seat)
+                                    @php
+                                        $occupied = in_array($seat->status, ['reserved', 'booked']);
+                                    @endphp
+                                    <div class="seat-item">
+                                        @if(!$occupied)
+                                            <input
+                                                type="checkbox"
+                                                form="booking-form"
+                                                id="seat-{{ $seat->id }}"
+                                                name="seat_ids[]"
+                                                value="{{ $seat->id }}"
+                                            >
+                                            <label for="seat-{{ $seat->id }}" class="seat-label">
+                                                {{ $seat->seat_number }}
+                                            </label>
+                                        @else
+                                            <label class="seat-label booked">
+                                                {{ $seat->seat_number }}
+                                            </label>
+                                        @endif
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endforeach
+
+                    @if($layoutType === '1-1')
+                        <div class="bus-row full-row" data-deck="deck-1" style="display: none;">
+                            <div class="toilet-block" title="Toilet">
+                                <i class="bi bi-droplet-half"></i> Toilet
+                            </div>
+                        </div>
+                    @endif
+                @endif
             </div>
 
             <div class="d-flex flex-wrap gap-2 small mt-4">
@@ -339,7 +667,7 @@
                         type="text"
                         name="passenger_phone"
                         class="form-control"
-                        value="{{ old('passenger_phone') }}"
+                        value="{{ old('passenger_phone', auth()->user()->phone ?? '') }}"
                         required
                     >
                 </div>
@@ -353,6 +681,16 @@
                         value="{{ old('passenger_email', auth()->user()->email ?? '') }}"
                         required
                     >
+                </div>
+
+                <div class="col-12">
+                    <button
+                        type="button"
+                        id="fill-user-to-first-seat"
+                        class="btn btn-warning w-100 fw-semibold d-none"
+                    >
+                        Tambahkan sebagai Penumpang
+                    </button>
                 </div>
 
                 {{-- DATA INTERAKTIF NAMA PENUMPANG SESUAI KURSI --}}
@@ -409,9 +747,31 @@
 @push('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', function () {
+        const deckButtons = document.querySelectorAll('[data-deck-toggle]');
+        if (deckButtons.length) {
+            deckButtons.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const target = btn.getAttribute('data-deck-toggle');
+                    document.querySelectorAll('[data-deck]').forEach((row) => {
+                        row.style.display = row.getAttribute('data-deck') === target ? 'flex' : 'none';
+                    });
+                    deckButtons.forEach((other) => other.classList.toggle('btn-brand', other === btn));
+                    deckButtons.forEach((other) => other.classList.toggle('btn-ghost', other !== btn));
+                });
+            });
+        }
+
         const checkboxes = document.querySelectorAll('.seat-item input[type="checkbox"]');
         const container = document.getElementById('passenger-names-container');
         const alertEmpty = document.getElementById('empty-seat-alert');
+        const phoneInput = document.querySelector('input[name="passenger_phone"]');
+        const currentUserName = @json(auth()->user()->name ?? '');
+        const currentUserPhone = @json(auth()->user()->phone ?? '');
+        const fillUserButton = document.getElementById('fill-user-to-first-seat');
+
+        if (phoneInput && !phoneInput.value && currentUserPhone) {
+            phoneInput.value = currentUserPhone;
+        }
 
         checkboxes.forEach(checkbox => {
             checkbox.addEventListener('change', function () {
@@ -420,11 +780,13 @@
 
                 if (this.checked) {
                     if(alertEmpty) alertEmpty.style.display = 'none';
+                    if (fillUserButton) fillUserButton.classList.remove('d-none');
 
                     // Membuat input nama dinamis berpasangan dengan ID kursi
                     const inputGroup = document.createElement('div');
                     inputGroup.className = 'passenger-input-group p-3 border rounded-3 bg-light';
                     inputGroup.id = `passenger-group-${seatId}`;
+
                     inputGroup.innerHTML = `
                         <div class="d-flex justify-content-between align-items-center mb-1">
                             <span class="badge bg-dark">Kursi ${seatLabel}</span>
@@ -448,9 +810,37 @@
                     if (checkedCount === 0 && alertEmpty) {
                         alertEmpty.style.display = 'block';
                     }
+                    if (checkedCount === 0 && fillUserButton) {
+                        fillUserButton.classList.add('d-none');
+                    }
                 }
             });
         });
+
+        if (fillUserButton) {
+            fillUserButton.addEventListener('click', function () {
+                if (!currentUserName) {
+                    alert('Nama akun belum tersedia di profil.');
+                    return;
+                }
+
+                const firstChecked = document.querySelector('.seat-item input[type="checkbox"]:checked');
+                if (!firstChecked) {
+                    alert('Pilih kursi terlebih dahulu.');
+                    return;
+                }
+
+                const seatId = firstChecked.value;
+                const nameInput = document.querySelector(`input[name="passenger_names[${seatId}]"]`);
+                if (!nameInput) {
+                    alert('Pilih kursi terlebih dahulu.');
+                    return;
+                }
+
+                nameInput.value = currentUserName;
+                nameInput.focus();
+            });
+        }
     });
 </script>
 @endpush

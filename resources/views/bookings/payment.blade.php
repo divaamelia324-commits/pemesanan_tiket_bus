@@ -14,7 +14,7 @@
         };
 
         $metodeDipilih = optional($tx)->payment_method ?? 'bank_transfer';
-        $semuaKursi = $allBookings->pluck('seat.seat_number')->join(', ');
+        $semuaKursi = $allDetails->pluck('seat.seat_number')->join(', ');
     @endphp
 
     {{-- Meta CSRF Token wajib ada agar JavaScript diizinkan melakukan update data ke Laravel --}}
@@ -25,14 +25,26 @@
         <h1 class="h4 fw-bold mb-1">Selesaikan pembayaran</h1>
         <div class="text-muted small">
             Transaksi Ref: <span class="fw-semibold text-primary">{{ $tx->reference_number ?? $booking->booking_code }}</span> •
-            Kursi Terpilih: <span class="badge bg-dark px-2 py-1 fs-6">{{ $semuaKursi ?: $booking->seat->seat_number }}</span>
+            Kursi Terpilih: <span class="badge bg-dark px-2 py-1 fs-6">{{ $semuaKursi ?: '-' }}</span>
         </div>
 
-        <div class="stepper mt-3">
-            <span class="step"><i class="bi bi-1-circle"></i> Cari</span>
-            <span class="step"><i class="bi bi-2-circle"></i> Booking</span>
-            <span class="step active"><i class="bi bi-3-circle"></i> Bayar</span>
-            <span class="step"><i class="bi bi-4-circle"></i> E-ticket</span>
+        <div class="stepper step-3 mt-3">
+            <span class="step completed">
+                <span class="step-index">1</span>
+                <span class="step-label">Cari</span>
+            </span>
+            <span class="step completed">
+                <span class="step-index">2</span>
+                <span class="step-label">Booking</span>
+            </span>
+            <span class="step active">
+                <span class="step-index">3</span>
+                <span class="step-label">Bayar</span>
+            </span>
+            <span class="step">
+                <span class="step-index">4</span>
+                <span class="step-label">E-ticket</span>
+            </span>
         </div>
     </div>
 
@@ -48,7 +60,7 @@
                         </div>
                         <div class="text-muted small">
                             {{ $booking->schedule->departure_date instanceof \Carbon\Carbon ? $booking->schedule->departure_date->format('d M Y') : $booking->schedule->departure_date }} •
-                            {{ $booking->schedule->departure_time }} WIB •
+                            {{ \Carbon\Carbon::parse($booking->schedule->departure_time)->format('H:i') }} WIB •
                             <span class="fw-semibold text-dark">{{ $booking->schedule->bus->name }}</span>
                         </div>
                     </div>
@@ -69,7 +81,7 @@
                     </div>
 
                     <div class="d-flex flex-column gap-2">
-                        @foreach($allBookings as $item)
+                        @foreach($allDetails as $item)
                             <div class="d-flex justify-content-between align-items-center bg-white p-2 rounded border-start border-primary border-3 shadow-sm">
                                 <div>
                                     <span class="badge bg-dark me-2" style="min-width: 45px;">{{ $item->seat->seat_number }}</span>

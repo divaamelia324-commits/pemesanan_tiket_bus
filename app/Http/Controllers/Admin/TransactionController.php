@@ -22,7 +22,7 @@ class TransactionController extends Controller
         ]);
 
         $query = Transaction::query()
-            ->with(['booking.user', 'booking.schedule.route', 'booking.seat'])
+            ->with(['booking.user', 'booking.schedule.route', 'booking.details.seat'])
             ->latest();
 
         $search = trim((string) ($validated['q'] ?? ''));

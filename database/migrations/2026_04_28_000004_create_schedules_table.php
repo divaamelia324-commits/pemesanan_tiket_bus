@@ -8,10 +8,11 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('schedules', function (Blueprint $table) {
+        Schema::create('jadwal_keberangkatan', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('bus_id')->constrained('buses')->cascadeOnDelete();
-            $table->foreignId('route_id')->constrained('routes')->cascadeOnDelete();
+            $table->foreignId('bus_id')->constrained('bus')->cascadeOnDelete();
+            $table->foreignId('route_id')->constrained('rute')->cascadeOnDelete();
+            $table->foreignId('supir_id')->nullable()->constrained('supir')->nullOnDelete();
             $table->date('departure_date');
             $table->time('departure_time');
             $table->time('arrival_time');
@@ -24,6 +25,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('schedules');
+        Schema::dropIfExists('jadwal_keberangkatan');
     }
 };

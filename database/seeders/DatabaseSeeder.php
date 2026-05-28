@@ -5,6 +5,8 @@ namespace Database\Seeders;
 use App\Models\Admin;
 use App\Models\Bus;
 use App\Models\Schedule;
+use App\Models\Seat;
+use App\Models\Supir;
 use App\Models\TravelRoute;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -74,16 +76,16 @@ class DatabaseSeeder extends Seeder
                 'name' => 'PO Haryanto Executive 1',
                 'plate_number' => 'S 7019 UH',
                 'class_type' => 'Executive',
-                'seat_capacity' => 30,
+                'seat_capacity' => 32,
                 'facilities' => 'AC, Reclining Seat, Charger, WiFi',
                 'rating' => 4.8,
                 'status' => 'active'
             ],
             [
-                'name' => 'PO Haryanto Luxury 2',
+                'name' => 'PO Haryanto Sleeper 2',
                 'plate_number' => 'S 7020 UH',
-                'class_type' => 'Luxury',
-                'seat_capacity' => 28,
+                'class_type' => 'Sleeper',
+                'seat_capacity' => 21,
                 'facilities' => 'AC, Toilet, Charger, WiFi',
                 'rating' => 4.9,
                 'status' => 'active'
@@ -97,16 +99,40 @@ class DatabaseSeeder extends Seeder
             );
         });
 
-        // 4. Pembuatan Jadwal Keberangkatan Otomatis untuk SEMUA Rute di atas
-        // Looping semua rute yang sudah terdaftar agar punya jadwal masing-masing
+        // 4. Pembuatan Data Supir
+        $supirData = collect([
+            ['name' => 'Agus Hadi', 'phone' => '081234567890', 'license_number' => 'SIM-B-001'],
+            ['name' => 'Budi Santoso', 'phone' => '081298765432', 'license_number' => 'SIM-B-002'],
+            ['name' => 'Candra Wijaya', 'phone' => '081311122233', 'license_number' => 'SIM-B-003'],
+        ]);
+
+        $createdSupir = $supirData->map(function (array $supir) {
+            return Supir::updateOrCreate(
+                ['name' => $supir['name']],
+                $supir + ['status' => 'active']
+            );
+        })->values();
+
+        // 5. Pembuatan Kursi per Bus
+        $createdBuses->each(function (Bus $bus): void {
+            for ($seatNumber = 1; $seatNumber <= $bus->seat_capacity; $seatNumber++) {
+                Seat::updateOrCreate(
+                    [
+                        'bus_id' => $bus->id,
+                        'seat_number' => str_pad((string) $seatNumber, 2, '0', STR_PAD_LEFT),
+                    ]
+                );
+            }
+        });
+
+        // 6. Pembuatan Jadwal Keberangkatan Otomatis untuk SEMUA Rute di atas
         foreach ($createdRoutes as $index => $route) {
-            // Selang-seling menggunakan bus Executive (0) dan Luxury (1) biar bervariasi
             $selectedBus = ($index % 2 === 0) ? $createdBuses[0] : $createdBuses[1];
+            $selectedSupir = $createdSupir->isNotEmpty()
+                ? $createdSupir[$index % $createdSupir->count()]
+                : null;
 
-            // Atur tanggal acak (ada yang berangkat besok, lusa, sampai 4 hari ke depan)
             $daysInFuture = ($index % 4) + 1;
-
-            // Atur variasi jam dan harga agar terlihat dinamis di web
             $jamKeberangkatan = ($index % 2 === 0) ? '07:00' : '19:00';
             $jamKedatangan = ($index % 2 === 0) ? '15:30' : '05:45';
             $hargaTiket = ($selectedBus->class_type === 'Luxury') ? 320000 : 250000;
@@ -119,6 +145,7 @@ class DatabaseSeeder extends Seeder
                     'departure_time' => $jamKeberangkatan
                 ],
                 [
+                    'supir_id' => $selectedSupir?->id,
                     'arrival_time' => $jamKedatangan,
                     'price' => $hargaTiket,
                     'seat_count' => $selectedBus->seat_capacity,

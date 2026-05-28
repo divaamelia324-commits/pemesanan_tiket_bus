@@ -21,13 +21,13 @@ class HomeController extends Controller
             // 3. Tambahkan variabel baru ini yang menampung SEMUA data rute untuk dropdown
             'allRoutesForDropdown' => $allRoutes,
 
-            'schedules' => Schedule::with(['route', 'bus', 'seats'])
+            'schedules' => Schedule::with(['route', 'bus.seats', 'details'])
                 ->whereDate('departure_date', '>=', now()->toDateString())
                 ->orderBy('departure_date')
                 ->take(6)
                 ->get(),
 
-            'featuredBookings' => Booking::with(['schedule.route', 'seat'])
+            'featuredBookings' => Booking::with(['schedule.route', 'details.seat'])
                 ->latest()
                 ->take(3)
                 ->get(),

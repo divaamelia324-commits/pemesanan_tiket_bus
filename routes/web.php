@@ -62,6 +62,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
     });
 
     Route::middleware('admin')->group(function () {
+        Route::get('/logout', [AdminAuthController::class, 'logout'])->name('logout.get');
         Route::post('/logout', [AdminAuthController::class, 'logout'])->name('logout');
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::resource('/buses', AdminBusController::class)->except(['show']);

@@ -16,7 +16,7 @@ class SearchController extends Controller
             'date' => ['nullable', 'date'],
         ]);
 
-        $schedules = Schedule::with(['route', 'bus', 'seats.booking'])
+        $schedules = Schedule::with(['route', 'bus.seats', 'details'])
             ->when($request->filled('origin'), function ($query) use ($request) {
                 $query->whereHas('route', function ($routeQuery) use ($request) {
                     $routeQuery->where('origin', 'like', '%'.$request->string('origin').'%');

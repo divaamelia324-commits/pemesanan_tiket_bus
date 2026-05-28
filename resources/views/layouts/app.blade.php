@@ -25,7 +25,8 @@
             --muted: #64748b;
             --bg: #ffffff;         /* Pure White untuk background */
 
-            /* Komponen */
+            --track-length: calc(100% - var(--step-size));
+            --progress-length: 0px;
             --card: rgba(255, 255, 255, 1);
             --border: #e2e8f0;
             --shadow: 0 22px 70px rgba(10, 37, 88, 0.12); /* Bayangan agak kebiruan */
@@ -268,27 +269,116 @@
         /* Stepper */
         .stepper {
             display: flex;
-            gap: 0.5rem;
+            gap: 2.6rem;
             flex-wrap: wrap;
+            justify-content: center;
+            background: transparent;
+            border: none;
+            border-radius: 0;
+            padding: 0.75rem 0 0.25rem;
+            width: fit-content;
+            margin: 0 auto;
+            position: relative;
+            --step-size: 52px;
+            --progress-scale: 0;
+            --stepper-pad-top: 0.75rem;
         }
+
+        .stepper::before {
+            content: '';
+            position: absolute;
+            left: calc(var(--step-size) / 2);
+            right: calc(var(--step-size) / 2);
+            top: calc(var(--stepper-pad-top) + (var(--step-size) / 2));
+            height: 4px;
+            background: #e2e8f0;
+            border-radius: 999px;
+        }
+
+        .stepper::after {
+            content: '';
+            position: absolute;
+            left: calc(var(--step-size) / 2);
+            right: calc(var(--step-size) / 2);
+            top: calc(var(--stepper-pad-top) + (var(--step-size) / 2));
+            height: 4px;
+            background: linear-gradient(90deg, #2563eb, #1d4ed8);
+            border-radius: 999px;
+            transform: scaleX(var(--progress-scale));
+            transform-origin: left;
+        }
+
+        .stepper.step-2 { --progress-scale: 0.3333; }
+        .stepper.step-3 { --progress-scale: 0.6667; }
+        .stepper.step-4 { --progress-scale: 1; }
 
         .stepper .step {
             display: inline-flex;
             align-items: center;
-            gap: 0.5rem;
-            padding: 0.55rem 0.8rem;
-            border-radius: 999px;
-            border: 1px solid var(--border);
-            background: rgba(255, 255, 255, 0.65);
+            flex-direction: column;
+            gap: 0.45rem;
+            padding: 0.25rem 0.45rem;
+            border-radius: 0;
+            border: none;
+            background: transparent;
             color: var(--muted);
             font-weight: 800;
-            font-size: 0.85rem;
+            font-size: 0.95rem;
+            position: relative;
+            z-index: 1;
+            min-width: 96px;
+        }
+
+        .stepper .step-index {
+            width: var(--step-size);
+            height: var(--step-size);
+            border-radius: 999px;
+            border: 3px solid #e2e8f0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.05rem;
+            font-weight: 800;
+            background: #e5e7eb;
+            color: #ffffff;
+        }
+
+        .stepper .step-label {
+            font-weight: 800;
+            color: var(--muted);
+            font-size: 0.95rem;
         }
 
         .stepper .step.active {
-            background: linear-gradient(135deg, rgba(14, 165, 233, 0.16), rgba(20, 184, 166, 0.12));
             color: var(--ink);
-            border-color: rgba(14, 165, 233, 0.25);
+        }
+
+        .stepper .step.active .step-index {
+            background: #ffffff;
+            border-color: #3b82f6;
+            color: #2563eb;
+        }
+
+        .stepper .step.active .step-label {
+            color: var(--ink);
+        }
+
+        .stepper .step.completed {
+            color: var(--ink);
+        }
+
+        .stepper .step.completed .step-index {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: #ffffff;
+        }
+
+        .stepper .step.completed .step-label {
+            color: var(--muted);
+        }
+
+        .stepper .step.completed::after {
+            background: #2563eb;
         }
 
         /* Seats */

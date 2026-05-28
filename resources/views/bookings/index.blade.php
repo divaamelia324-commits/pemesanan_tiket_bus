@@ -127,7 +127,7 @@
                                     <span class="text-dark fw-bold small d-block">
                                         {{ $book->schedule->departure_date instanceof \Carbon\Carbon ? $book->schedule->departure_date->format('d M Y') : $book->schedule->departure_date }}
                                     </span>
-                                    <span class="text-secondary small d-block" style="font-size: 0.75rem;"><i class="bi bi-clock me-1"></i>{{ $book->schedule->departure_time }} WIB</span>
+                                    <span class="text-secondary small d-block" style="font-size: 0.75rem;"><i class="bi bi-clock me-1"></i>{{ \Carbon\Carbon::parse($book->schedule->departure_time)->format('H:i') }} WIB</span>
                                 </div>
                                 <div class="col-6 col-md-12 mt-md-2">
                                     <div class="text-uppercase small text-muted fw-bold" style="font-size: 0.7rem;">TOTAL BAYAR</div>
