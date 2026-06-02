@@ -58,7 +58,7 @@ class UserAuthController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:user,email'],
+            'email' => ['required', 'email', 'max:255', 'unique:pelanggan,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 

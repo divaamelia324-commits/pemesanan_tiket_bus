@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('pemesanan', function (Blueprint $table) {
             $table->id();
             $table->string('booking_code')->unique();
-            $table->foreignId('user_id')->constrained('user')->cascadeOnDelete();
+            $table->foreignId('user_id')->constrained('pelanggan')->cascadeOnDelete();
             $table->foreignId('schedule_id')->constrained('jadwal_keberangkatan')->cascadeOnDelete();
             $table->string('passenger_name');
             $table->string('passenger_phone');

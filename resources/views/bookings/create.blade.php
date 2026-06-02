@@ -168,6 +168,13 @@
     font-size:0.85rem;
 }
 
+.toilet-block.toilet-seat{
+    width:var(--seat-size);
+    height:var(--seat-size);
+    font-size:0.7rem;
+    padding:0 4px;
+}
+
 .door-row{
     width:var(--row-width);
 }
@@ -386,6 +393,13 @@
                     </div>
                 </div>
 
+                @if($layoutType === '1-1')
+                    <div class="deck-toggle">
+                        <button type="button" class="btn btn-brand btn-sm" data-deck-toggle="deck-1">Deck 1</button>
+                        <button type="button" class="btn btn-ghost btn-sm" data-deck-toggle="deck-2">Deck 2</button>
+                    </div>
+                @endif
+
                 @if($layoutType === '2-3')
                     @php
                         $lastRowCount = min($useToiletBlock ? 3 : 6, $totalSeats);
@@ -555,80 +569,218 @@
                     @endif
                 @else
                     @if($layoutType === '1-1')
-                        <div class="deck-toggle">
-                            <button type="button" class="btn btn-ghost btn-sm" data-deck-toggle="deck-1">Deck 1</button>
-                            <button type="button" class="btn btn-brand btn-sm" data-deck-toggle="deck-2">Deck 2</button>
-                        </div>
-                    @endif
-
-                    @foreach ($simpleRows as $rowIndex => $row)
                         @php
-                            $deckLabel = $layoutType === '1-1' && $deckSplitIndex ? ($rowIndex < $deckSplitIndex ? 'deck-1' : 'deck-2') : 'deck-1';
+                            $seatMap = $seats->keyBy(fn ($seat) => (int) $seat->seat_number);
+                            $maxSeatNumber = $seatMap->keys()->max() ?? 0;
+                            $deck1Numbers = collect(range(1, min(11, $maxSeatNumber)))->reject(fn ($num) => $num === 11);
+                            $deck2Numbers = collect(range(12, $maxSeatNumber));
+                            foreach ([10, 11] as $seatNo) {
+                                if ($seatMap->has($seatNo)) {
+                                    $deck2Numbers = $deck2Numbers->push($seatNo);
+                                }
+                            }
+                            $deck2Numbers = $deck2Numbers->unique()->sort()->values();
+                            $deck1Rows = $deck1Numbers->chunk($rowSize);
+                            $deck2Rows = $deck2Numbers->chunk($rowSize);
                         @endphp
 
-                        <div class="bus-row" data-deck="{{ $deckLabel }}" style="display: {{ $layoutType === '1-1' && $deckLabel === 'deck-1' ? 'none' : 'flex' }};">
-                            <div class="seat-group left">
-                                @foreach ($row->take($leftCount) as $seat)
-                                    @php
-                                        $occupied = in_array($seat->status, ['reserved', 'booked']);
-                                    @endphp
-                                    <div class="seat-item">
-                                        @if(!$occupied)
-                                            <input
-                                                type="checkbox"
-                                                form="booking-form"
-                                                id="seat-{{ $seat->id }}"
-                                                name="seat_ids[]"
-                                                value="{{ $seat->id }}"
-                                            >
-                                            <label for="seat-{{ $seat->id }}" class="seat-label">
-                                                {{ $seat->seat_number }}
-                                            </label>
+                        @foreach ($deck1Rows as $row)
+                            <div class="bus-row" data-deck="deck-1" style="display: flex;">
+                                <div class="seat-group left">
+                                    @foreach ($row->take($leftCount) as $seatNumber)
+                                        @if((int) $seatNumber === 10)
+                                            <div class="toilet-block toilet-seat" title="Toilet">
+                                                <i class="bi bi-droplet-half"></i> Toilet
+                                            </div>
                                         @else
-                                            <label class="seat-label booked">
-                                                {{ $seat->seat_number }}
-                                            </label>
+                                            @php
+                                                $seat = $seatMap->get((int) $seatNumber);
+                                                $occupied = $seat ? in_array($seat->status, ['reserved', 'booked']) : false;
+                                            @endphp
+                                            <div class="seat-item">
+                                                @if($seat && !$occupied)
+                                                    <input
+                                                        type="checkbox"
+                                                        form="booking-form"
+                                                        id="seat-{{ $seat->id }}"
+                                                        name="seat_ids[]"
+                                                        value="{{ $seat->id }}"
+                                                    >
+                                                    <label for="seat-{{ $seat->id }}" class="seat-label">
+                                                        {{ $seat->seat_number }}
+                                                    </label>
+                                                @elseif($seat)
+                                                    <label class="seat-label booked">
+                                                        {{ $seat->seat_number }}
+                                                    </label>
+                                                @else
+                                                    <div class="seat-label booked"></div>
+                                                @endif
+                                            </div>
                                         @endif
-                                    </div>
-                                @endforeach
-                            </div>
+                                    @endforeach
+                                </div>
 
-                            <div class="bus-aisle"></div>
+                                <div class="bus-aisle"></div>
 
-                            <div class="seat-group right">
-                                @foreach ($row->slice($leftCount, $rightCount) as $seat)
-                                    @php
-                                        $occupied = in_array($seat->status, ['reserved', 'booked']);
-                                    @endphp
-                                    <div class="seat-item">
-                                        @if(!$occupied)
-                                            <input
-                                                type="checkbox"
-                                                form="booking-form"
-                                                id="seat-{{ $seat->id }}"
-                                                name="seat_ids[]"
-                                                value="{{ $seat->id }}"
-                                            >
-                                            <label for="seat-{{ $seat->id }}" class="seat-label">
-                                                {{ $seat->seat_number }}
-                                            </label>
+                                <div class="seat-group right">
+                                    @foreach ($row->slice($leftCount, $rightCount) as $seatNumber)
+                                        @if((int) $seatNumber === 10)
+                                            <div class="toilet-block toilet-seat" title="Toilet">
+                                                <i class="bi bi-droplet-half"></i> Toilet
+                                            </div>
                                         @else
-                                            <label class="seat-label booked">
-                                                {{ $seat->seat_number }}
-                                            </label>
+                                            @php
+                                                $seat = $seatMap->get((int) $seatNumber);
+                                                $occupied = $seat ? in_array($seat->status, ['reserved', 'booked']) : false;
+                                            @endphp
+                                            <div class="seat-item">
+                                                @if($seat && !$occupied)
+                                                    <input
+                                                        type="checkbox"
+                                                        form="booking-form"
+                                                        id="seat-{{ $seat->id }}"
+                                                        name="seat_ids[]"
+                                                        value="{{ $seat->id }}"
+                                                    >
+                                                    <label for="seat-{{ $seat->id }}" class="seat-label">
+                                                        {{ $seat->seat_number }}
+                                                    </label>
+                                                @elseif($seat)
+                                                    <label class="seat-label booked">
+                                                        {{ $seat->seat_number }}
+                                                    </label>
+                                                @else
+                                                    <div class="seat-label booked"></div>
+                                                @endif
+                                            </div>
                                         @endif
-                                    </div>
-                                @endforeach
+                                    @endforeach
+                                </div>
                             </div>
-                        </div>
-                    @endforeach
+                        @endforeach
 
-                    @if($layoutType === '1-1')
-                        <div class="bus-row full-row" data-deck="deck-1" style="display: none;">
-                            <div class="toilet-block" title="Toilet">
-                                <i class="bi bi-droplet-half"></i> Toilet
+                        @foreach ($deck2Rows as $row)
+                            <div class="bus-row" data-deck="deck-2" style="display: none;">
+                                <div class="seat-group left">
+                                    @foreach ($row->take($leftCount) as $seatNumber)
+                                        @php
+                                            $seat = $seatMap->get((int) $seatNumber);
+                                            $occupied = $seat ? in_array($seat->status, ['reserved', 'booked']) : false;
+                                        @endphp
+                                        <div class="seat-item">
+                                            @if($seat && !$occupied)
+                                                <input
+                                                    type="checkbox"
+                                                    form="booking-form"
+                                                    id="seat-{{ $seat->id }}"
+                                                    name="seat_ids[]"
+                                                    value="{{ $seat->id }}"
+                                                >
+                                                <label for="seat-{{ $seat->id }}" class="seat-label">
+                                                    {{ $seat->seat_number }}
+                                                </label>
+                                            @elseif($seat)
+                                                <label class="seat-label booked">
+                                                    {{ $seat->seat_number }}
+                                                </label>
+                                            @else
+                                                <div class="seat-label booked"></div>
+                                            @endif
+                                        </div>
+                                    @endforeach
+                                </div>
+
+                                <div class="bus-aisle"></div>
+
+                                <div class="seat-group right">
+                                    @foreach ($row->slice($leftCount, $rightCount) as $seatNumber)
+                                        @php
+                                            $seat = $seatMap->get((int) $seatNumber);
+                                            $occupied = $seat ? in_array($seat->status, ['reserved', 'booked']) : false;
+                                        @endphp
+                                        <div class="seat-item">
+                                            @if($seat && !$occupied)
+                                                <input
+                                                    type="checkbox"
+                                                    form="booking-form"
+                                                    id="seat-{{ $seat->id }}"
+                                                    name="seat_ids[]"
+                                                    value="{{ $seat->id }}"
+                                                >
+                                                <label for="seat-{{ $seat->id }}" class="seat-label">
+                                                    {{ $seat->seat_number }}
+                                                </label>
+                                            @elseif($seat)
+                                                <label class="seat-label booked">
+                                                    {{ $seat->seat_number }}
+                                                </label>
+                                            @else
+                                                <div class="seat-label booked"></div>
+                                            @endif
+                                        </div>
+                                    @endforeach
+                                </div>
                             </div>
-                        </div>
+                        @endforeach
+                    @else
+                        @foreach ($simpleRows as $row)
+                            <div class="bus-row">
+                                <div class="seat-group left">
+                                    @foreach ($row->take($leftCount) as $seat)
+                                        @php
+                                            $occupied = in_array($seat->status, ['reserved', 'booked']);
+                                        @endphp
+                                        <div class="seat-item">
+                                            @if(!$occupied)
+                                                <input
+                                                    type="checkbox"
+                                                    form="booking-form"
+                                                    id="seat-{{ $seat->id }}"
+                                                    name="seat_ids[]"
+                                                    value="{{ $seat->id }}"
+                                                >
+                                                <label for="seat-{{ $seat->id }}" class="seat-label">
+                                                    {{ $seat->seat_number }}
+                                                </label>
+                                            @else
+                                                <label class="seat-label booked">
+                                                    {{ $seat->seat_number }}
+                                                </label>
+                                            @endif
+                                        </div>
+                                    @endforeach
+                                </div>
+
+                                <div class="bus-aisle"></div>
+
+                                <div class="seat-group right">
+                                    @foreach ($row->slice($leftCount, $rightCount) as $seat)
+                                        @php
+                                            $occupied = in_array($seat->status, ['reserved', 'booked']);
+                                        @endphp
+                                        <div class="seat-item">
+                                            @if(!$occupied)
+                                                <input
+                                                    type="checkbox"
+                                                    form="booking-form"
+                                                    id="seat-{{ $seat->id }}"
+                                                    name="seat_ids[]"
+                                                    value="{{ $seat->id }}"
+                                                >
+                                                <label for="seat-{{ $seat->id }}" class="seat-label">
+                                                    {{ $seat->seat_number }}
+                                                </label>
+                                            @else
+                                                <label class="seat-label booked">
+                                                    {{ $seat->seat_number }}
+                                                </label>
+                                            @endif
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endforeach
                     @endif
                 @endif
             </div>
