@@ -24,7 +24,7 @@
     @foreach($tiketPilihan as $index => $ticket)
         <div class="ticket-container surface mb-5 position-relative bg-white shadow-sm border border-1 rounded-4 overflow-hidden">
             
-            {{-- Header Tiket: Branding PO Haryanto (Aksen Biru Premium) --}}
+            {{-- Header Tiket: Branding PO Haryanto --}}
             <div class="ticket-header p-4 text-white d-flex justify-content-between align-items-center flex-wrap gap-2" style="background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);">
                 <div>
                     <span class="text-uppercase tracking-wider fw-bold text-white-50 small" style="font-size: 0.75rem; letter-spacing: 1px;">E-TICKET BOARDING PASS</span>
@@ -64,17 +64,26 @@
                     <div class="perforation-right d-print-none"></div>
                 </div>
 
-                {{-- Baris Detail Informasi Jadwal & Armada Bus --}}
+                {{-- Baris Detail Informasi Jadwal, Kelas Bus, & Estimasi Tiba --}}
                 <div class="row g-4 mb-4">
-                    <div class="col-md-4 col-6">
+                    <div class="col-md-3 col-6">
                         <div class="text-muted small fw-semibold"><i class="bi bi-calendar3 text-primary me-1"></i> Tanggal Berangkat</div>
                         <div class="fw-bold text-dark mt-1 fs-6">{{ $booking->schedule->departure_date->locale('id')->isoFormat('D MMMM YYYY') }}</div>
                     </div>
-                    <div class="col-md-4 col-6">
-                        <div class="text-muted small fw-semibold"><i class="bi bi-clock text-primary me-1"></i> Jam Peluncuran</div>
+                    <div class="col-md-3 col-6">
+                        <div class="text-muted small fw-semibold"><i class="bi bi-clock text-primary me-1"></i> Jam Keberangkatan</div>
                         <div class="fw-bold text-dark mt-1 fs-6">{{ \Carbon\Carbon::parse($booking->schedule->departure_time)->format('H:i') }} WIB</div>
                     </div>
-                    <div class="col-md-4 col-12">
+                    <div class="col-md-3 col-6">
+                        <div class="text-muted small fw-semibold"><i class="bi bi-calendar-check text-success me-1"></i> Estimasi Tiba</div>
+                        <div class="fw-bold text-dark mt-1 fs-6">
+                            {{ isset($booking->schedule->arrival_date) ? $booking->schedule->arrival_date->locale('id')->isoFormat('D MMMM YYYY') : $booking->schedule->departure_date->locale('id')->isoFormat('D MMMM YYYY') }}
+                            <span class="d-block text-muted fw-medium small" style="font-size: 0.8rem;">
+                                pukul {{ isset($booking->schedule->arrival_time) ? \Carbon\Carbon::parse($booking->schedule->arrival_time)->format('H:i') : '--:--' }} WIB
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
                         <div class="text-muted small fw-semibold"><i class="bi bi-bus-front text-primary me-1"></i> Kelas / Tipe Bus</div>
                         <div class="fw-bold text-primary mt-1 fs-6 text-uppercase">{{ $booking->schedule->bus->name }}</div>
                     </div>

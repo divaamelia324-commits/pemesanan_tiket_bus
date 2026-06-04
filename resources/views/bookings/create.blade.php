@@ -326,7 +326,7 @@
         </span>
         <span class="step">
             <span class="step-index">4</span>
-            <span class="step-label">E-ticket</span>
+            <span class="step-label">Detail</span>
         </span>
     </div>
 </div>

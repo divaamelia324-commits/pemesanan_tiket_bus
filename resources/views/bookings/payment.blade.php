@@ -43,7 +43,7 @@
             </span>
             <span class="step">
                 <span class="step-index">4</span>
-                <span class="step-label">E-ticket</span>
+                <span class="step-label">Detail</span>
             </span>
         </div>
     </div>
@@ -104,7 +104,7 @@
                             <div class="surface p-4 h-100 border bg-light">
                                 <div class="text-uppercase small text-muted fw-semibold"><i class="bi bi-bank me-1 text-primary"></i> Pembayaran Transfer Bank</div>
                                 <div class="fw-bold mt-2 fs-5">BCA 1234567890</div>
-                                <div class="text-muted small">a.n. PO Haryanto Kampus UBSI</div>
+                                <div class="text-muted small">a.n. PO Haryanto</div>
                                 <p class="text-muted small mt-2 mb-0 text-warning"><i class="bi bi-info-circle"></i> Sistem mendeteksi otomatis mutasi rekening dalam beberapa detik setelah Anda transfer.</p>
                             </div>
                         </div>
@@ -120,7 +120,7 @@
                                 <div class="text-muted small mt-2">Silakan scan kode QR diatas menggunakan aplikasi m-banking atau e-wallet Anda.</div>
                             </div>
                         </div>
-                    @endif
+                    @endif  
                 </div>
 
                 {{-- Form Tersembunyi untuk Melakukan Tembakan Data Konfirmasi Otomatis ke Controller --}}
